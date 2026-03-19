@@ -178,11 +178,6 @@ cd productivity-pet
 
 ## 🛠️ Tech Stack
 
-
-- **Language:** Java 
-- **Storage:** Database 
-- **UI:**  Mobile 
-
 ---
 
 ## 📄 License

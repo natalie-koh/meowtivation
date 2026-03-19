@@ -29,10 +29,20 @@ public class User {
     }
 
     // Getters and Setters
-    public String getEmail() { return email; }
-    public int getUserId() { return userId; }
-    public Pet getPet() { return pet; }
-    public void setEmail(String email) { this.email = email; }
-    public void setPet(Pet pet) { this.pet = pet; }
+    public String getEmail() {
+        return email;
+    }
+    public int getUserId() {
+        return userId;
+    }
+    public Pet getPet() {
+        return pet;
+    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    public void setPet(Pet pet) {
+        this.pet = pet;
+    }
 }
 
