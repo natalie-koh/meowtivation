@@ -7,7 +7,7 @@ public class Pet {
     private int xp;
     private PetState state;
 
-    // ✅ Required by Firestore toObject()
+    // Required by Firestore toObject()
     public Pet() {}
     public Pet(String name) {
         this.name = name;

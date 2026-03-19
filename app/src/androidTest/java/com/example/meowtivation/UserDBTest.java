@@ -13,7 +13,6 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import classes.User;
-import classes.Pet;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -34,7 +33,7 @@ public class UserDBTest {
         firestore = FirebaseFirestore.getInstance();
         firebaseAuth = FirebaseAuth.getInstance();
 
-        System.out.println("Firebase Android SDK connected to emulators.");
+        System.out.println("Firebase Android SDK connected to production.");
     }
 
     @After
@@ -49,9 +48,8 @@ public class UserDBTest {
 
         String email = "firstuser_" + System.currentTimeMillis() + "@example.com";
         String password = "password123";
-        String petName = "Buddy";
 
-        // ✅ Generate our own integer ID instead of using Firebase UID
+        // Generate our own integer ID instead of using Firebase UID
         int userId = userIdCounter.getAndIncrement();
 
         firebaseAuth.createUserWithEmailAndPassword(email, password)
@@ -61,17 +59,14 @@ public class UserDBTest {
                     System.out.println("Auth User created with UID: " + firebaseUser.getUid());
                     System.out.println("Our integer userId: " + userId);
 
-                    // ✅ Use our integer userId, not Firebase's string UID
+                    // User document stores only email, password, userId — pet lives in Pet collection
                     User newUser = new User(email, password, userId);
-                    Pet newPet = new Pet(petName);
-                    newUser.setPet(newPet);
 
-                    // ✅ Store document using our integer ID as string key
-                    firestore.collection("users").document(String.valueOf(userId)).set(newUser)
+                    firestore.collection("User").document(String.valueOf(userId)).set(newUser)
                             .addOnSuccessListener(aVoid -> {
                                 System.out.println("User profile saved to Firestore for userId: " + userId);
 
-                                firestore.collection("users").document(String.valueOf(userId)).get()
+                                firestore.collection("User").document(String.valueOf(userId)).get()
                                         .addOnSuccessListener(documentSnapshot -> {
                                             assertTrue("Document should exist", documentSnapshot.exists());
 
@@ -79,10 +74,10 @@ public class UserDBTest {
                                             assertNotNull("Retrieved user should not be null", retrievedUser);
                                             assertEquals("Email should match", email, retrievedUser.getEmail());
                                             assertEquals("UserId should match", userId, retrievedUser.getUserId());
-                                            assertNotNull("Pet should not be null", retrievedUser.getPet());
 
-                                            // ✅ Fixed — compare pet name to pet name, not pet object
-                                            assertEquals("Pet name should match", petName, retrievedUser.getPet().getName());
+                                            // Pet field should not exist on the User document
+                                            assertFalse("User document should not contain a pet field",
+                                                    documentSnapshot.contains("pet"));
 
                                             System.out.println("First user profile successfully created and verified.");
                                             latch.countDown();
@@ -105,4 +100,3 @@ public class UserDBTest {
         assertTrue("Firebase operations timed out", latch.await(30, TimeUnit.SECONDS));
     }
 }
-

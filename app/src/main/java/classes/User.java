@@ -36,6 +36,7 @@ public class User {
     public int getUserId() {
         return userId;
     }
+    @com.google.firebase.firestore.Exclude
     public Pet getPet() {
         return pet;
     }
