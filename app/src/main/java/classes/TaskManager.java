@@ -9,10 +9,6 @@ public abstract class TaskManager {
     private static final int MAX_XP_POOL = 200;
     private static final int MAX_TASKS = 4;
 
-    // Each subclass defines its own divisor (lower = more XP, higher = less XP)
-    protected abstract int getXPDivisor();
-
-
     private Map<String, Task> tasks = new HashMap<>();
 
     // Public methods
@@ -61,18 +57,7 @@ public abstract class TaskManager {
     protected int getBaseXP() {
         return MAX_XP_POOL / MAX_TASKS;
     }
-    public int calculateXP() {
-        Map<String, Task> allTasks = getAllTask();
-        if (allTasks.isEmpty()) return 0;
-
-        int completedTasks = (int) allTasks.values().stream()
-                .filter(Task::isComplete)
-                .count();
-
-        // XP per task = baseXP / (totalTasks * divisor)
-        // Total XP = completedTasks * XP per task
-        double xpPerTask = (double) getBaseXP() / (allTasks.size() * getXPDivisor());
-        return (int) Math.round(completedTasks * xpPerTask);
-    }
+    // Each subclass implements their own XP calculation
+    public abstract int calculateXP();
 
 }
