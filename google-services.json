@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "159334562656",
+    "firebase_url": "https://meowtivationdb-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "meowtivationdb",
+    "storage_bucket": "meowtivationdb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:159334562656:android:cae7424ac7e679cdc7fc05",
+        "android_client_info": {
+          "package_name": "com.example.meowtivation"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfaLpJM7ozGlkgwqb87iPMnGJH2piDLZo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
