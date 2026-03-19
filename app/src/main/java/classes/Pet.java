@@ -47,10 +47,22 @@ public class Pet {
     }
 
     // Getters and Setters
-    public String getName() { return name; }
-    public int getLevel() { return level; }
-    public int getXp() { return xp; }
-    public PetState getState() { return state; }
-    public void setName(String name) { this.name = name; }
-    public void setState(PetState state) { this.state = state; }
+    public String getName() {
+        return name;
+    }
+    public int getLevel() {
+        return level;
+    }
+    public int getXp() {
+        return xp;
+    }
+    public PetState getState() {
+        return state;
+    }
+    public void setName(String name) {
+        this.name = name;
+    }
+    public void setState(PetState state) {
+        this.state = state;
+    }
 }
