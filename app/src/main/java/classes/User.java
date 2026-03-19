@@ -7,6 +7,7 @@ public class User {
 
     private Pet pet;
 
+    public User() {}
     public User(String email, String password, int userId) {
         this.email = email;
         this.password = password;
