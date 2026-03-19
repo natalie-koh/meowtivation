@@ -178,12 +178,6 @@ cd productivity-pet
 
 ## 🛠️ Tech Stack
 
-> *(Update this section to match your actual implementation)*
-
-- **Language:** Java / Python / TypeScript *(choose yours)*
-- **Storage:** In-memory / Database *(choose yours)*
-- **UI:** CLI / Web / Mobile *(choose yours)*
-
 ---
 
 ## 📄 License
