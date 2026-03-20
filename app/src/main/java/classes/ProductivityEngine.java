@@ -1,5 +1,9 @@
 package classes;
 
+import android.os.Build;
+
+import androidx.annotation.RequiresApi;
+
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -16,6 +20,7 @@ public class ProductivityEngine {
         this.taskManager = taskManager;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.O)
     public void applyOverduePenalty() {
         Map<String, Task> overdueTasks = taskManager.getOverdueTasks();
 
