@@ -53,10 +53,10 @@ public class TaskDBTest {
     }
 
     // Converts LocalDateTime to Firestore Timestamp.
-    // Defaults to current date if dueDate is null.
+    // Returns null if dueDate is null — no default applied.
     private Timestamp toFirestoreTimestamp(LocalDateTime dueDate) {
         if (dueDate == null) {
-            return Timestamp.now();
+            return null;
         }
         return new Timestamp(Date.from(dueDate.atZone(ZoneId.systemDefault()).toInstant()));
     }
@@ -356,14 +356,14 @@ public class TaskDBTest {
     }
 
     // ---------------------------------------------------------------
-    // Test 5: A task with null dueDate defaults to current Timestamp
+    // Test 5: A task with null dueDate is stored as null
     // ---------------------------------------------------------------
     @Test
-    public void testTaskDefaultDueDate() throws InterruptedException {
-        System.out.println("\n--- Running testTaskDefaultDueDate ---");
+    public void testTaskNullDueDate() throws InterruptedException {
+        System.out.println("\n--- Running testTaskNullDueDate ---");
         latch = new CountDownLatch(1);
 
-        String email = "defaultdate_" + System.currentTimeMillis() + "@example.com";
+        String email = "nulldate_" + System.currentTimeMillis() + "@example.com";
         String password = "password123";
         int userId = userIdCounter.getAndIncrement();
         DocumentReference userRef = firestore.collection("User").document(String.valueOf(userId));
@@ -374,17 +374,15 @@ public class TaskDBTest {
 
                     userRef.set(newUser)
                             .addOnSuccessListener(aVoid -> {
-                                // null dueDate — should default to Timestamp.now()
                                 Task newTask = new Task(null, "No due date task", "General", null);
 
                                 saveTask(userRef, newTask, taskId -> {
                                     getTaskById(taskId, doc -> {
                                         assertNotNull(doc);
-                                        assertNotNull("dueDate should default to current Timestamp when null",
+                                        assertNull("dueDate should be null when not provided",
                                                 doc.getTimestamp("dueDate"));
 
-                                        System.out.println("Task with null dueDate defaulted to Timestamp: "
-                                                + doc.getTimestamp("dueDate"));
+                                        System.out.println("Task with null dueDate stored correctly as null.");
                                         latch.countDown();
                                     });
                                 });
