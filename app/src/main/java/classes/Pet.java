@@ -10,6 +10,9 @@ public class Pet {
     // ✅ Required by Firestore toObject()
     public Pet(){}
     public Pet(String name){
+    // Required by Firestore toObject()
+    public Pet() {}
+    public Pet(String name) {
         this.name = name;
         this.level = 1;
         this.xp = 0;

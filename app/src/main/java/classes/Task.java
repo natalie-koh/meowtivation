@@ -10,6 +10,8 @@ public class Task {
     private LocalDateTime dueDate;
     private boolean isComplete;
 
+    // Required by Firestore toObject()
+    public Task() {}
     public Task(String taskId, String title, String cateName, LocalDateTime dueDate) {
         this.taskId = taskId;
         this.title = title;

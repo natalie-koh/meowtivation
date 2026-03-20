@@ -7,6 +7,7 @@ public class User {
 
     private Pet pet;
 
+    // Required by Firestore toObject()
     public User() {}
     public User(String email, String password, int userId) {
         this.email = email;
@@ -36,6 +37,7 @@ public class User {
     public int getUserId() {
         return userId;
     }
+    @com.google.firebase.firestore.Exclude
     public Pet getPet() {
         return pet;
     }
