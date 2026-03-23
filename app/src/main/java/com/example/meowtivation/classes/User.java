@@ -1,4 +1,4 @@
-package classes;
+package com.example.meowtivation.classes;
 
 public class User {
     private String email;

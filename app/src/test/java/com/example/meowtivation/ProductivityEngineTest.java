@@ -5,11 +5,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDateTime;
 
-import classes.Pet;
-import classes.ProductivityEngine;
-import classes.StudyManager;
-import classes.Task;
-import classes.WorkoutManager;
+import com.example.meowtivation.classes.Pet;
+import com.example.meowtivation.classes.ProductivityEngine;
+import com.example.meowtivation.classes.StudyManager;
+import com.example.meowtivation.classes.Task;
+import com.example.meowtivation.classes.WorkoutManager;
 
 public class ProductivityEngineTest {
 

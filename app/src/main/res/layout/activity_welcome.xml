@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.example.meowtivation.views.AnimatedBackgroundView
+        android:id="@+id/animatedBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center_horizontal|center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <!-- Logo — bigger -->
+            <ImageView
+                android:id="@+id/imgLogo"
+                android:layout_width="420dp"
+                android:layout_height="wrap_content"
+                android:src="@drawable/meowtivation_logo"
+                android:adjustViewBounds="true"/>
+
+            <!-- Cat image -->
+            <ImageView
+                android:id="@+id/imgCat"
+                android:layout_width="300dp"
+                android:layout_height="300dp"
+                android:src="@drawable/pixel_cat"
+                android:adjustViewBounds="true"/>
+
+            <!-- Sign In button — bigger -->
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnSignIn"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:text="Sign In"
+                android:textSize="18sp"
+                android:textColor="#000000"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/button_border"
+                android:elevation="0dp"
+                />
+
+            <!-- Login button — bigger -->
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnLogin"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:text="Login"
+                android:textSize="18sp"
+                android:textColor="#222222"
+                android:elevation="0dp"
+                android:background="@drawable/button_border"
+                />
+        </LinearLayout>
+    <!-- ✅ Layer 3: Second AnimatedBackgroundView with ONLY clouds/bubbles -->
+    <!-- This layer sits ON TOP of the UI so animations pass over logo/buttons -->
+    <com.example.meowtivation.views.OverlayAnimationView
+        android:id="@+id/overlayAnimation"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false" />
+
+</FrameLayout>

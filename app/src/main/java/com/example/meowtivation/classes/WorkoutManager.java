@@ -1,9 +1,9 @@
-package classes;
+package com.example.meowtivation.classes;
 
 import java.util.Map;
 
-// PersonalManager
-public class PersonalManager extends TaskManager {
+// WorkoutManager
+public class WorkoutManager extends TaskManager {
 
     @Override
     public int calculateXP() {
@@ -14,7 +14,7 @@ public class PersonalManager extends TaskManager {
                 .filter(Task::isComplete)
                 .count();
 
-        double xpPerTask = (double) getBaseXP() / (allTasks.size() * 2);
+        double xpPerTask = (double) getBaseXP() / (allTasks.size() * 3);
         return (int) Math.round(completedTasks * xpPerTask);
     }
 }

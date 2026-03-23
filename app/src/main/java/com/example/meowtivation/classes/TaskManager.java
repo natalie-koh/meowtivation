@@ -1,4 +1,4 @@
-package classes;
+package com.example.meowtivation.classes;
 
 // Abstract TaskManager
 import java.util.HashMap;

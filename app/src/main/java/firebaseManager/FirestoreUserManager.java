@@ -4,14 +4,9 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.CollectionReference;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 
-import classes.User; // Import your User class
-import classes.Pet; // Import your Pet class
+import com.example.meowtivation.classes.User; // Import your User class
+import com.example.meowtivation.classes.Pet; // Import your Pet class
 
 public class FirestoreUserManager {
 
