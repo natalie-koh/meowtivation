@@ -15,8 +15,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
-import classes.User;
-import classes.Task;
+import com.example.meowtivation.classes.User;
+import com.example.meowtivation.classes.Task;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;

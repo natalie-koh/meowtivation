@@ -3,11 +3,10 @@ package com.example.meowtivation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-import java.time.LocalDateTime;
 
-import classes.Pet;
-import classes.PetState;
-import classes.User;
+import com.example.meowtivation.classes.Pet;
+import com.example.meowtivation.classes.PetState;
+import com.example.meowtivation.classes.User;
 
 public class PetUserTest {
 

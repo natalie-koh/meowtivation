@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDateTime;
 
-import classes.Task;
+import com.example.meowtivation.classes.Task;
 
 public class TaskTest {
 

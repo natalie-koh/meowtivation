@@ -13,8 +13,8 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
-import classes.User;
-import classes.Pet;
+import com.example.meowtivation.classes.User;
+import com.example.meowtivation.classes.Pet;
 
 import java.util.HashMap;
 import java.util.Map;

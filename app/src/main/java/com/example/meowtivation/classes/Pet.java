@@ -1,4 +1,4 @@
-package classes;
+package com.example.meowtivation.classes;
 
 // Pet Class
 public class Pet {

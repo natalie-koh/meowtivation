@@ -12,7 +12,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import classes.User;
+import com.example.meowtivation.classes.User;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
