@@ -28,6 +28,11 @@ public class SignInActivity extends AppCompatActivity {
         Button btnSignUp = findViewById(R.id.btnSignUp);
         TextView tvLogin = findViewById(R.id.tvLogin);
 
+        Button btnBack = findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> {
+            startActivity(new Intent(this, WelcomeActivity.class));
+        });
+
         btnSignUp.setOnClickListener(v -> {
             String email = etEmail.getText().toString().trim();
             String password = etPassword.getText().toString().trim();
