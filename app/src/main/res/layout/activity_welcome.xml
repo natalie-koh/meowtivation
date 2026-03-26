@@ -60,7 +60,7 @@
                 android:background="@drawable/input_border"
                 />
         </LinearLayout>
-    <!-- ✅ Layer 3: Second AnimatedBackgroundView with ONLY clouds/bubbles -->
+    <!--  Layer 3: Second AnimatedBackgroundView with ONLY clouds/bubbles -->
     <!-- This layer sits ON TOP of the UI so animations pass over logo/buttons -->
     <com.example.meowtivation.views.OverlayAnimationView
         android:id="@+id/overlayAnimation"

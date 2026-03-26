@@ -18,7 +18,7 @@ public class AnimatedBackgroundView extends View {
     private android.os.Handler handler = new android.os.Handler();
     private LinearGradient gradient;
 
-    // ✅ Bitmaps for your drawn images
+    // Bitmaps for your drawn images
     private Bitmap cloudBitmap;
     private Bitmap[] bubbleBitmaps;
 
@@ -31,7 +31,7 @@ public class AnimatedBackgroundView extends View {
         paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         gradientPaint = new Paint();
 
-        // ✅ Load your drawable images
+        // Load your drawable images
         // Change "cloud" and "bubble" to match your exact drawable file names
         cloudBitmap = BitmapFactory.decodeResource(context.getResources(), R.drawable.cloud);
 
@@ -79,7 +79,7 @@ public class AnimatedBackgroundView extends View {
             ));
         }
 
-        // ✅ 4 bubbles
+        //  4 bubbles
         for (int i = 0; i < 4; i++) {
             bubbles.add(new FloatingElement(random.nextFloat() * w,
                     random.nextFloat() * h,
@@ -110,7 +110,7 @@ public class AnimatedBackgroundView extends View {
             }
         }
 
-        // ✅ Draw each bubble with its own image
+        // Draw each bubble with its own image
         for (FloatingElement bubble : bubbles) {
             Bitmap bubbleBitmap = bubbleBitmaps[bubble.imageIndex];
             if (bubbleBitmap != null) {

@@ -21,6 +21,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!--  Back button at top -->
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnLogout"
+                android:layout_width="80dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="16dp"
+                android:layout_gravity="start"
+                android:text="LogOut"
+                android:textColor="#54A8FF"
+                android:background="@drawable/input_border"/>
+
             <!-- Cat Card -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
@@ -62,7 +73,6 @@
                     android:id="@+id/btnPersonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="16dp"
                     android:layout_gravity="start"
                     android:text="Personal"
                     android:textColor="#54A8FF"
@@ -73,8 +83,8 @@
                     android:id="@+id/btnStudy"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="16dp"
                     android:layout_gravity="start"
+
                     android:text="Study"
                     android:textColor="#54A8FF"
                     android:background="@drawable/input_border"/>
@@ -84,7 +94,6 @@
                     android:id="@+id/btnWorkout"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_margin="16dp"
                     android:layout_gravity="start"
                     android:text="Workout"
                     android:textColor="#54A8FF"

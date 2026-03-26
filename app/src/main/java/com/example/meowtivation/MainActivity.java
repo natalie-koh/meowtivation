@@ -1,12 +1,15 @@
 package com.example.meowtivation;
 
+import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -29,11 +32,19 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
+        Button btnlogout = findViewById(R.id.btnLogout);
+        btnlogout.setOnClickListener(v -> {
+            startActivity(new Intent(this, WelcomeActivity.class));
+        });
+
         // Add button — show popup
         ImageButton btnAdd = findViewById(R.id.btnAdd);
         btnAdd.setOnClickListener(v -> showAddProjectDialog());
+
+
     }
 
+    // show add project pop up
     private void showAddProjectDialog() {
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.add_project);
@@ -81,6 +92,7 @@ public class MainActivity extends AppCompatActivity {
                 etDueDate.setError("Please enter a due date");
                 return;
             }
+            //input firebase here
 
             addProjectCard(projectName, dueDate);
             showAddTaskDialog();
@@ -136,12 +148,17 @@ public class MainActivity extends AppCompatActivity {
                 etTaskDueDate.setError("Please enter a due date");
                 return;
             }
+
+            //add firebase here
             dialog.dismiss();
         });
 
         dialog.show();
     }
 
+
+
+    //styling the card view of the project
     private void addProjectCard(String projectName, String dueDate) {
         LinearLayout taskContainer = findViewById(R.id.taskContainer);
 
@@ -219,5 +236,6 @@ public class MainActivity extends AppCompatActivity {
         taskContainer.addView(newCard);
 
         Toast.makeText(this, projectName + " added!", Toast.LENGTH_SHORT).show();
+
     }
 }
