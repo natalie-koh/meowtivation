@@ -24,7 +24,7 @@
             <!--  Back button at top -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnLogout"
-                android:layout_width="80dp"
+                android:layout_width="100dp"
                 android:layout_height="40dp"
                 android:layout_marginTop="16dp"
                 android:layout_gravity="start"
@@ -39,7 +39,7 @@
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="4dp">
+                app:cardBackgroundColor="#00FFFFFF">
 
                 <ImageView
                     android:id="@+id/imgbg"
@@ -52,8 +52,8 @@
 
                 <ImageView
                     android:id="@+id/imgCat"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="378dp"
+                    android:layout_height="216dp"
                     android:adjustViewBounds="true"
                     android:paddingTop="40dp"
                     android:scaleType="fitCenter"
@@ -68,36 +68,44 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <!-- Personal button -->
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btnPersonal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:text="Personal"
-                    android:textColor="#54A8FF"
-                    android:background="@drawable/input_border"/>
-
                 <!-- Study button -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnStudy"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_gravity="start"
-
+                    android:layout_margin="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/button_unclick"
                     android:text="Study"
                     android:textColor="#54A8FF"
-                    android:background="@drawable/input_border"/>
+                    android:textStyle="bold" />
+
+                <!-- Personal button -->
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnPersonal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start"
+                    android:layout_weight="1"
+                    android:layout_margin="10dp"
+                    android:textStyle="bold"
+                    android:text="Personal"
+                    android:textColor="#54A8FF"
+                    android:background="@drawable/button_unclick"/>
 
                 <!-- Workout button -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnWorkout"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_gravity="start"
+                    android:layout_weight="1"
+                    android:layout_margin="10dp"
+                    android:textStyle="bold"
                     android:text="Workout"
                     android:textColor="#54A8FF"
-                    android:background="@drawable/input_border"/>
+                    android:background="@drawable/button_unclick"/>
 
             </LinearLayout>
 

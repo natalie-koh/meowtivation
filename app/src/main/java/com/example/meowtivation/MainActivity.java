@@ -8,9 +8,11 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -26,6 +28,8 @@ import java.util.Calendar;
 
 public class MainActivity extends AppCompatActivity {
 
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -33,6 +37,9 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         Button btnlogout = findViewById(R.id.btnLogout);
+        Button btnPersonal = findViewById(R.id.btnPersonal);
+        Button btnStudy = findViewById(R.id.btnStudy);
+        Button btnWorkout = findViewById(R.id.btnWorkout);
         btnlogout.setOnClickListener(v -> {
             startActivity(new Intent(this, WelcomeActivity.class));
         });
@@ -42,7 +49,15 @@ public class MainActivity extends AppCompatActivity {
         btnAdd.setOnClickListener(v -> showAddProjectDialog());
 
 
+        // same listener for all three buttons
+
+
     }
+
+    // button for categories
+
+
+
 
     // show add project pop up
     private void showAddProjectDialog() {
