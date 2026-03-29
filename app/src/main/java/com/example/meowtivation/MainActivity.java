@@ -225,7 +225,7 @@ public class MainActivity extends AppCompatActivity {
             DatePickerDialog datePickerDialog = new DatePickerDialog(
                     this,
                     (view, year, month, dayOfMonth) -> {
-                        String date = String.format("%02d/%02d/%d", dayOfMonth, month + 1, year);
+                        String date = String.format("%02d/%02d/%04d",dayOfMonth, month, year);
                         etTaskDueDate.setText(date);
                     },
                     calendar.get(Calendar.YEAR),
@@ -233,6 +233,7 @@ public class MainActivity extends AppCompatActivity {
                     calendar.get(Calendar.DAY_OF_MONTH)
             );
             datePickerDialog.show();
+
         });
 
         btnSubmit.setOnClickListener(v -> {
@@ -248,7 +249,7 @@ public class MainActivity extends AppCompatActivity {
                 etTaskDueDate.setError("Please enter a due date");
                 return;
             }
-
+            System.out.println(TaskdueDate);
 
             //add firebase here
             newTask.setTitle(TaskName);

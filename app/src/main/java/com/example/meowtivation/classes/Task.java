@@ -22,6 +22,8 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Exclude;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class Task {
@@ -72,16 +74,17 @@ public class Task {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         CollectionReference tasksRef = db.collection("Task");
 
-        // Save this object as a document
-        com.google.android.gms.tasks.Task<DocumentReference> documentReferenceTask = tasksRef.add(this)
-                .addOnSuccessListener(docRef -> {
-                    // Firestore assigned an ID; update in memory
-                    this.taskId = docRef.getId();
-                });
-//                .addOnFailureListener(e -> {
-//                    showToast("Create failed: " + e.getMessage());
-//                });
+        // 1. Quickly get the current count of tasks
+        tasksRef.get().addOnSuccessListener(snapshot -> {
+            int nextNumber = snapshot.size() + 1; // e.g., if 5 exist, this is 6
+            String idString = String.valueOf(nextNumber);
 
+            // 3. Save with a safe, random Firebase ID
+            tasksRef.document(idString).set(this)
+                    .addOnSuccessListener(aVoid -> {
+                        this.taskId = idString;
+                    });
+        });
     }
     public void deleteTask(){
         FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -115,6 +118,9 @@ public class Task {
     public String getCateName() {
         return cateName;
     }
+
+    //firebase ignore
+    @Exclude
     public LocalDate getDueDate(String dueDate) {
         LocalDate dueDatetime = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -123,12 +129,17 @@ public class Task {
         }
         return dueDatetime;
     }
+    @Exclude
     public LocalDate getDueDate() {
         LocalDate dueDatetime = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             dueDatetime = LocalDate.parse(this.dueDate, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         }
         return dueDatetime;
+    }
+
+    public String getDueDateVal() {
+        return this.dueDate;
     }
     public boolean isComplete() {
         return isComplete;
