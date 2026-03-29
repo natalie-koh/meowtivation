@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Animated background -->
+    <com.example.meowtivation.views.AnimatedBackgroundView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp"
+        android:clipToPadding="false">
+
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnBack"
+                android:layout_width="100dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="16dp"
+                android:layout_gravity="start"
+                android:text="Back"
+                android:textColor="#54A8FF"
+                android:background="@drawable/input_border"/>
+
+
+            <!-- Project Title Banner -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="24dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#5BC8F0">
+
+                <TextView
+                    android:id="@+id/tvProjectTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Project Title"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/btn_more"
+                    android:textSize="24sp"
+                    android:fontFamily="monospace"
+                    android:textStyle="bold"
+                    android:padding="20dp"
+                    android:gravity="center"/>
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- Overdue Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Overdue"
+                    android:textColor="#228CF6"
+                    android:textSize="22sp"
+                    android:fontFamily="monospace"
+                    android:textStyle="bold"/>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnMoreOverdue"
+                    android:layout_width="80dp"
+                    android:layout_height="36dp"
+                    android:text="More"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12dp"
+                    android:fontFamily="monospace"
+                    android:background="@drawable/btn_more"/>
+
+            </LinearLayout>
+
+            <!-- Overdue Tasks Container -->
+            <LinearLayout
+                android:id="@+id/containerOverdue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="24dp"/>
+
+            <!-- Ongoing Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Ongoing"
+                    android:textColor="#228CF6"
+                    android:textSize="22sp"
+                    android:fontFamily="monospace"
+                    android:textStyle="bold"/>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnMoreOngoing"
+                    android:layout_width="80dp"
+                    android:layout_height="36dp"
+                    android:text="more"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12dp"
+                    android:fontFamily="monospace"
+                    android:background="@drawable/btn_more"/>
+
+            </LinearLayout>
+
+            <!-- Ongoing Tasks Container -->
+            <LinearLayout
+                android:id="@+id/containerOngoing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="24dp"/>
+
+            <!-- Complete Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Complete"
+                    android:textColor="#228CF6"
+                    android:textSize="22sp"
+                    android:fontFamily="monospace"
+                    android:textStyle="bold"/>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnMoreComplete"
+                    android:layout_width="80dp"
+                    android:layout_height="36dp"
+                    android:text="more"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:fontFamily="monospace"
+                    android:background="@drawable/btn_more"/>
+
+            </LinearLayout>
+
+            <!-- Complete Tasks Container -->
+            <LinearLayout
+                android:id="@+id/containerComplete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="80dp"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+
+
+</FrameLayout>
