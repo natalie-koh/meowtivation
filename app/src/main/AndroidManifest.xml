@@ -35,6 +35,10 @@
             android:name=".SignInActivity"
             android:theme="@style/Theme.Meowtivation.NoActionBar"
             android:exported="false" />
+        <activity
+            android:name=".ProjectActivity"
+            android:theme="@style/Theme.Meowtivation.NoActionBar"
+            android:exported="false" />
     </application>
 
 </manifest>

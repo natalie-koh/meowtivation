@@ -32,15 +32,15 @@ public class ProductivityEngine {
         int totalOverdueDays = 0;
 
         for (Task task : overdueTasks.values()) {
-            if (task.getDueDate() == null) continue; // ✅ skip null due dates
+            if (task.getDueDate() == null) continue; //
 
-            // ✅ Remove Build.VERSION check — LocalDateTime works directly on JVM
+            // LocalDateTime works directly on JVM
             long daysOverdue = ChronoUnit.DAYS.between(
                     task.getDueDate(),
                     LocalDateTime.now()
             );
 
-            if (daysOverdue > 0) { // ✅ only count if actually overdue
+            if (daysOverdue > 0) { // only count if actually overdue
                 System.out.println("Task: " + task.getTitle() + " is " + daysOverdue + " day(s) overdue.");
                 totalOverdueDays += daysOverdue;
             }

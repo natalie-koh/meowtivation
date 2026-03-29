@@ -29,7 +29,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-@RunWith(AndroidJUnit4.class)
 public class TaskDBTest {
 
     private FirebaseFirestore firestore;
@@ -72,7 +71,7 @@ public class TaskDBTest {
         map.put("userId", userRef); // Firestore reference type → User/{userId}
         map.put("title", task.getTitle());
         map.put("cateName", task.getCateName());
-        map.put("dueDate", toFirestoreTimestamp(task.getDueDate())); // Firestore Timestamp
+        map.put("dueDate", toFirestoreTimestamp(LocalDateTime.from(task.getDueDate()))); // Firestore Timestamp
         map.put("isComplete", task.isComplete());
         return map;
     }

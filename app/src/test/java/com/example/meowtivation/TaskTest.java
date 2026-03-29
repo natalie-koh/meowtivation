@@ -48,6 +48,7 @@ public class TaskTest {
 
     @Test
     void testEditTaskTitle() {
+
         task.editTask("Read Chapter 2", "Study", futureDate);
         assertEquals("Read Chapter 2", task.getTitle());
     }
