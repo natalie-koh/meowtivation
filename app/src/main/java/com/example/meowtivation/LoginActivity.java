@@ -1,6 +1,5 @@
 package com.example.meowtivation;
 
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
@@ -43,7 +42,6 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            // Firebase login
             firebaseAuth.signInWithEmailAndPassword(email, password)
                     .addOnSuccessListener(authResult -> {
                         Toast.makeText(this, "Welcome back!", Toast.LENGTH_SHORT).show();
@@ -55,13 +53,11 @@ public class LoginActivity extends AppCompatActivity {
                     });
         });
 
-        // Navigate to sign up
         tvSignUp.setOnClickListener(v -> {
             startActivity(new Intent(this, SignInActivity.class));
             finish();
         });
 
-        // Forgot password
         tvForgotPassword.setOnClickListener(v -> {
             String email = etEmail.getText().toString().trim();
             if (email.isEmpty()) {
@@ -75,6 +71,4 @@ public class LoginActivity extends AppCompatActivity {
                             Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
         });
     }
-
-    
 }

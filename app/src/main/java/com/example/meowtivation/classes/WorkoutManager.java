@@ -1,6 +1,9 @@
 package com.example.meowtivation.classes;
 
+import com.example.meowtivation.MainActivity;
+
 import java.util.Map;
+import java.util.function.Consumer;
 
 // WorkoutManager
 public class WorkoutManager extends TaskManager {
@@ -16,5 +19,11 @@ public class WorkoutManager extends TaskManager {
 
         double xpPerTask = (double) getBaseXP() / (allTasks.size() * 3);
         return (int) Math.round(completedTasks * xpPerTask);
+    }
+    public static void loadWorkoutTasks(Consumer<WorkoutManager> callback) {
+        TaskManager.loadTasksForCategory("Workout", (TaskManager manager) -> {
+            MainActivity.workoutManager = (WorkoutManager) manager;
+            callback.accept((WorkoutManager) manager);
+        });
     }
 }

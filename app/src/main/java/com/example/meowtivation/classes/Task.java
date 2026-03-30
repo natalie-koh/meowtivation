@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 import com.example.meowtivation.MainActivity;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentId;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.Exclude;
@@ -31,8 +32,9 @@ public class Task {
     private String cateName;
     private String taskId;
     private String title;
-    private String dueDate;
+    private String dueDateVal;
     private boolean isComplete;
+    private String userId;
     private String projName;
 
     // Required by Firestore toObject()
@@ -41,7 +43,7 @@ public class Task {
         this.title = title;
         this.cateName = cateName;
         this.projName = projName;
-        this.dueDate = dueDate;
+        this.dueDateVal = dueDate;
         this.isComplete = false;
     }
 
@@ -61,7 +63,7 @@ public class Task {
     public void editTask(String title, String cateName, String dueDate) {
         this.title = title;
         this.cateName = cateName;
-        this.dueDate = dueDate;
+        this.dueDateVal = dueDate;
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         db.collection("Task")
@@ -78,6 +80,7 @@ public class Task {
         tasksRef.get().addOnSuccessListener(snapshot -> {
             int nextNumber = snapshot.size() + 1; // e.g., if 5 exist, this is 6
             String idString = String.valueOf(nextNumber);
+            this.taskId = idString;
 
             // 3. Save with a safe, random Firebase ID
             tasksRef.document(idString).set(this)
@@ -100,12 +103,19 @@ public class Task {
 
     public boolean isOverdue() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            return !isComplete && dueDate != null && LocalDate.now().isAfter(getDueDate(dueDate));
+            return !isComplete && dueDateVal != null && LocalDate.now().isAfter(getDueDate(dueDateVal));
         }
         return false;
     }
 
 
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
 
     // Getters and Setters
     public String getProjName(){return projName;}
@@ -133,17 +143,19 @@ public class Task {
     public LocalDate getDueDate() {
         LocalDate dueDatetime = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            dueDatetime = LocalDate.parse(this.dueDate, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            dueDatetime = LocalDate.parse(this.dueDateVal, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         }
         return dueDatetime;
     }
 
+    @com.google.firebase.firestore.PropertyName("dueDateVal")
     public String getDueDateVal() {
-        return this.dueDate;
+        return this.dueDateVal;
     }
     public boolean isComplete() {
         return isComplete;
     }
+
 
     public void setTaskId(String taskId){
         this.taskId = taskId;
@@ -156,7 +168,7 @@ public class Task {
 
     }
     public void setDueDate(String dueDate) {
-        this.dueDate = dueDate;
+        this.dueDateVal = dueDate;
     }
     public void setProjName(String projName){
         this.projName = projName;
@@ -164,26 +176,7 @@ public class Task {
     public void setComplete(boolean Iscomplete){
         this.isComplete = Iscomplete;
     }
-    public static void loadAllTasks(Consumer<List<Task>> callback) {
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-        db.collection("Task")
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    List<Task> tasks = new ArrayList<>();
-                    for (DocumentSnapshot document : queryDocumentSnapshots.getDocuments()) {
-                        Task t = document.toObject(Task.class);
-                        if (t != null) {
-                            t.setTaskId(document.getId());
-                            tasks.add(t);
-                        }
-                    }
-                    callback.accept(tasks);   // run on background thread
-                })
-                .addOnFailureListener(e -> {
-                    callback.accept(Collections.emptyList());
-                });
-    }
 
 
 }
