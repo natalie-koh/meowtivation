@@ -137,12 +137,13 @@
     <!-- Floating + button — bottom right -->
     <ImageButton
         android:id="@+id/btnAdd"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
         android:src="@drawable/btn_add"
         android:background="@null"
         android:layout_gravity="bottom|end"
-        android:layout_margin="24dp"
+        android:layout_marginBottom="80dp"
+        android:layout_marginRight="20dp"
         android:scaleType="fitCenter"
         android:adjustViewBounds="true"/>
 
