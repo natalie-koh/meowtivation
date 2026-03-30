@@ -1,6 +1,9 @@
 package com.example.meowtivation.classes;
 
+import com.example.meowtivation.MainActivity;
+
 import java.util.Map;
+import java.util.function.Consumer;
 
 // StudyManager
 public class StudyManager extends TaskManager {
@@ -16,5 +19,11 @@ public class StudyManager extends TaskManager {
 
         double xpPerTask = (double) getBaseXP() / (allTasks.size() * 1);
         return (int) Math.round(completedTasks * xpPerTask);
+    }
+    public static void loadStudyTasks(Consumer<StudyManager> callback) {
+        TaskManager.loadTasksForCategory("Study", (TaskManager manager) -> {
+            MainActivity.studyManager = (StudyManager) manager;
+            callback.accept((StudyManager) manager);
+        });
     }
 }

@@ -1,9 +1,13 @@
 package com.example.meowtivation.classes;
 
 // Abstract TaskManager
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public abstract class TaskManager {
@@ -12,23 +16,56 @@ public abstract class TaskManager {
 
     private Map<String, Task> tasks = new HashMap<>();
 
-    public void loadTasks(List<Task> allTasks, String category) {
-        for (Task t : allTasks) {
-            if (category.equals(t.getCateName())) {
-                addTask(t);
+
+
+
+
+    // Public methods
+    public static void loadTasksForCategory(String category, Consumer<TaskManager> callback) {
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        db.collection("Task")
+                .whereEqualTo("cateName", category)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    TaskManager manager = createManagerForCategory(category);
+                    for (DocumentSnapshot document : queryDocumentSnapshots.getDocuments()) {
+                        Task t = document.toObject(Task.class);
+                        if (t != null) {
+                            t.setTaskId(document.getId());
+                            manager.addTask(t);
+                        }
+                    }
+                    callback.accept(manager);
+                })
+                .addOnFailureListener(e -> {
+                    TaskManager emptyManager = createManagerForCategory(category);
+                    callback.accept(emptyManager);
+                });
+    }
+    private static TaskManager createManagerForCategory(String category) {
+        switch (category) {
+            case "Study": return new StudyManager();
+            case "Personal": return new PersonalManager();
+            case "Workout": return new WorkoutManager();
+            default: return new StudyManager();
+        }
+    }
+
+    //add task to hashmap
+    private void addTask(Task task) {
+        if (task.getProjName() != null && !task.getProjName().isEmpty()) {
+            // Use TaskId as the key to ensure uniqueness
+            if (task.getTaskId() != null) {
+                tasks.put(task.getTaskId(), task);
+            } else {
+                // Fallback: If taskId is null, use the Title + Project to try and keep it unique
+                String fallbackKey = task.getProjName() + "_" + task.getTitle();
+                tasks.put(fallbackKey, task);
             }
         }
     }
 
-
-    // Public methods
-    public void addTask(Task task) {
-        tasks.put(String.valueOf(task.getTaskId()), task);
-    }
-
-    public void removeTask(String taskId) {
-        tasks.remove(taskId);
-    }
 
     public Map<String, Task> getAllTask() {
         return new HashMap<>(tasks);

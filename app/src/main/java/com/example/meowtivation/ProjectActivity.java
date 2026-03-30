@@ -9,11 +9,13 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -64,76 +66,55 @@ public class ProjectActivity extends AppCompatActivity {
         loadTasksForProject();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadTasksForProject();
+    }
+
 
     private void loadTasksForProject() {
-        System.out.println("ProjectActivity: PROJECT_NAME = '" + projectName + "'");
-        System.out.println("ProjectActivity: PROJECT_CATEGORY = '" + projectCategory + "'");
+        TaskManager manager = getManagerByCategory(projectCategory);
+        if (manager == null) return;
 
-        TaskManager manager = null;
-        switch (projectCategory.toLowerCase()) {
-            case "personal":
-                manager = personalManager;
-                break;
-            case "study":
-                manager = studyManager;
-                break;
-            case "workout":
-                manager = workoutManager;
-                break;
-            default:
-                return;
+        containerOverdue.removeAllViews();
+        containerOngoing.removeAllViews();
+        containerComplete.removeAllViews();
 
-        }
+        overdueTasks.clear();
+        ongoingTasks.clear();
+        completeTasks.clear();
 
+        String currentUserId = MainActivity.currentUserId;
 
+        for (Task t : manager.getAllTask().values()) {
+            String tProj = (t.getProjName() != null) ? t.getProjName().trim() : "";
+            String currentProj = (projectName != null) ? projectName.trim() : "";
+            String tUserId = (t.getUserId() != null) ? t.getUserId().trim() : "";
 
-            containerOverdue.removeAllViews();
-            containerOngoing.removeAllViews();
-            containerComplete.removeAllViews();
-            overdueTasks.clear();
-            ongoingTasks.clear();
-            completeTasks.clear();
-
-            int matchedCount = 0;
-            for (Task t : manager.getAllTask().values()) {
-                System.out.println("Task in manager: title='" + t.getTitle()
-                        + "', projName='" + t.getProjName()
-                        + "', cateName='" + t.getCateName() + "'");
-
-                // Safely compare projectName vs t.getProjName()
-                if (t.getProjName() == null ||
-                        !projectName.trim().equalsIgnoreCase(t.getProjName().trim())) {
-                    System.out.println(" -> skipped: projectName not equal for this task");
-                    continue;
-                }
-
-                matchedCount++;
-                String status = "";
-                if (t.isOverdue() && !t.isComplete()) {
-                    status = "Overdue";
-                } else if (t.isComplete()) {
-                    status = "Complete";
-                } else {
-                    status = "Ongoing";
-                }
-                addTaskToSection(t.getTitle(), status);
-            }
-
-            System.out.println("ProjectActivity: tasks matched for project '" + projectName
-                    + "': " + matchedCount);
-        }
-
-// Helper: convert Task -> Overdue/Ongoing/Complete
-        private String getTaskStatus (Task t){
-            if (t.isComplete()) {
-                return "Complete";
-            } else if (t.isOverdue()) {
-                return "Overdue";
-            } else {
-                return "Ongoing";
+            // Filter by current user ID AND project name
+            if (currentProj.equalsIgnoreCase(tProj) && currentUserId.equals(tUserId)) {
+                String status = getTaskStatus(t);
+                String dateText = t.getDueDateVal();
+                addTaskToSection(t.getTitle(), status, dateText);
+                System.out.println(dateText);
             }
         }
-        private void moveTaskToComplete (String taskName, LinearLayout taskRow, String fromSection){
+    }
+
+
+
+    private String getTaskStatus(Task t) {
+        if (t.isComplete()) {
+            return "Complete";
+        } else if (t.isOverdue()) {
+            return "Overdue";
+        } else {
+            return "Ongoing";
+        }
+    }
+
+        private void moveTaskToComplete (String taskName, LinearLayout taskRow, String fromSection, String dueDate){
             // Remove from current section
             switch (fromSection) {
                 case "Overdue":
@@ -155,8 +136,9 @@ public class ProjectActivity extends AppCompatActivity {
                         .ifPresent(t -> t.setComplete(true));
             }
 
+
             // Add to complete
-            addTaskToSection(taskName, "Complete");
+            addTaskToSection(taskName, "Complete", dueDate);
             Toast.makeText(this, taskName + " completed!", Toast.LENGTH_SHORT).show();
         }
 
@@ -174,7 +156,7 @@ public class ProjectActivity extends AppCompatActivity {
         }
 
 
-        private void addTaskToSection (String taskName, String status){
+        private void addTaskToSection (String taskName, String status, String dueDate){
             // Create task row
             LinearLayout taskRow = new LinearLayout(this);
             taskRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -187,33 +169,109 @@ public class ProjectActivity extends AppCompatActivity {
             taskRow.setLayoutParams(rowParams);
 
             // Task name
-            TextView tvTask = new TextView(this);
+            EditText tvTask = new EditText(this);
             tvTask.setText(taskName);
-            tvTask.setTextColor(Color.WHITE);
-            tvTask.setTextSize(16f);
-            tvTask.setTypeface(Typeface.MONOSPACE);
+            tvTask.setBackground(null);
+            tvTask.setTextColor(Color.parseColor("#228CF6"));
+            tvTask.setTextSize(20f);
+            tvTask.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
             tvTask.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ));
+
+            tvTask.setOnEditorActionListener((v, actionId, event) -> {
+                // Check if the user pressed the "Done" action or the Enter key
+                String newTitle = tvTask.getText().toString().trim();
+
+                if (!newTitle.isEmpty()) {
+                    // 1. Find the actual Task object in your manager
+                    TaskManager manager = getManagerByCategory(projectCategory);
+                    if (manager != null) {
+                        manager.getAllTask().values().stream()
+                                .filter(t -> taskName.equals(t.getTitle()) && projectName.equals(t.getProjName()))
+                                .findFirst()
+                                .ifPresent(t -> {
+                                    // 2. Update the local object
+                                    t.setTitle(newTitle);
+                                    t.editTask();
+
+                                    Toast.makeText(this, "Title updated!", Toast.LENGTH_SHORT).show();
+
+                                    // 4. Remove focus from the EditText to hide the keyboard
+                                    tvTask.clearFocus();
+                                });
+                    }
+                }
+                return false; // Return false to close the keyboard automatically
+            });
+            tvTask.setSingleLine(true); // Prevents Enter from making a new line
+            tvTask.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+
+            // Task name
+            TextView tvdueDate = new TextView(this);
+            tvdueDate.setText(dueDate);
+            tvdueDate.setTextColor(Color.parseColor("#228CF6"));
+            tvdueDate.setTextSize(17f);
+            tvdueDate.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tvdueDate.setLayoutParams(new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
             ));
 
+            tvdueDate.setGravity(Gravity.END);
+
+
             // Checkbox
-            CheckBox checkBox = new CheckBox(this);
-            checkBox.setButtonTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
-            //must change the image view
-            checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (isChecked) {
-                    moveTaskToComplete(taskName, taskRow, status);
+            ImageView checkboxImage = new ImageView(this);
+            checkboxImage.setImageResource(R.drawable.ic_unchecked); // unchecked state
+            checkboxImage.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+
+            int sizeInDp = 30;
+            int sizeInPx = (int) (sizeInDp * getResources().getDisplayMetrics().density);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(sizeInPx, sizeInPx);
+            params.setMargins(10, 0, 40, 0);
+            checkboxImage.setLayoutParams(params);
+
+            boolean[] isChecked = {false};
+
+            checkboxImage.setOnClickListener(v -> {
+                isChecked[0] = !isChecked[0];
+
+                if (isChecked[0]) {
+                    checkboxImage.setImageResource(R.drawable.ic_checked);
+                    moveTaskToComplete(taskName, taskRow, status, dueDate);
+                } else {
+                    checkboxImage.setImageResource(R.drawable.ic_unchecked);
                 }
             });
 
 
+
+
             // Complete tasks start checked
             if (status.equals("Complete")) {
-                checkBox.setEnabled(false);
+                checkboxImage.setImageResource(R.drawable.ic_checked);
+                isChecked[0] = true;
+                TaskManager manager = getManagerByCategory(projectCategory);
+                if (manager != null) {
+                    manager.getAllTask().values().stream()
+                            .filter(t -> taskName.equals(t.getTitle()) && projectName.equals(t.getProjName()))
+                            .findFirst()
+                            .ifPresent(t -> {
+                                // 2. Update the local object
+                                t.setComplete(true);
+                                t.editTask();
+
+                                Toast.makeText(this, "Title updated!", Toast.LENGTH_SHORT).show();
+
+                                // 4. Remove focus from the EditText to hide the keyboard
+                                tvTask.clearFocus();
+                            });
+                }
             }
 
+            taskRow.addView(checkboxImage);
             taskRow.addView(tvTask);
-            taskRow.addView(checkBox);
+            taskRow.addView(tvdueDate);
 
             // Add to correct container
             switch (status) {
