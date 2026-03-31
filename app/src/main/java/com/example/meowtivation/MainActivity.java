@@ -1,6 +1,8 @@
 package com.example.meowtivation;
 
 import com.example.meowtivation.classes.PersonalManager;
+import com.example.meowtivation.classes.Pet;
+import com.example.meowtivation.classes.ProductivityEngine;
 import com.example.meowtivation.classes.StudyManager;
 import com.example.meowtivation.classes.Task;
 import com.example.meowtivation.classes.TaskManager;
@@ -57,10 +59,13 @@ public class MainActivity extends AppCompatActivity {
     private static Map<String, Set<String>> projectsByCategory = new LinkedHashMap<>();
     private String category = "";
     public static String currentUserId;
+    public static MainActivity instance;
+    private Pet pet;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        instance = this;
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
@@ -70,9 +75,14 @@ public class MainActivity extends AppCompatActivity {
             currentUserId = auth.getCurrentUser().getUid();  // ← Firebase Auth's uid
         }
 
+
+
         // Setup buttons and initial load
         setupButtons();
         loadAndShowDefault();  // Load Study by default
+        this.pet = new Pet(currentUserId);
+        loadpet(pet);
+
 
         Button btnlogout = findViewById(R.id.btnLogout);
         btnlogout.setOnClickListener(v -> {
@@ -82,6 +92,7 @@ public class MainActivity extends AppCompatActivity {
         // Add button — show popup
         ImageButton btnAdd = findViewById(R.id.btnAdd);
         btnAdd.setOnClickListener(v -> showAddProjectDialog());
+
 
 
     }
@@ -99,6 +110,34 @@ public class MainActivity extends AppCompatActivity {
     private void loadAndShowDefault() {
         loadAndShow("Study");
     }
+
+    private void loadpet(Pet pet){
+        ProductivityEngine.loadPet(pet, currentUserId);
+
+    }
+
+
+    public void updatePetUI(Pet pet) {
+        TextView tvlvl = findViewById(R.id.tvlevel);
+        tvlvl.setText("Level " + pet.getLevel());
+        TextView tvXP = findViewById(R.id.tvXP);
+
+        ProductivityEngine.updatePetFromTasks(pet);
+
+        int xp = pet.getXp();
+
+        ProgressBar progressBar = findViewById(R.id.pbCat);
+        progressBar.setMax(100);
+        progressBar.setProgress(xp);
+        tvXP.setText("XP: " + xp + "/100");
+        // Optional: log only when UI updates, after Firestore completes
+        System.out.println("petId: " + pet.getpetId());
+
+        if (pet.getpetId() != null && !pet.getpetId().trim().isEmpty()) {
+            pet.updatePet();
+        }
+    }
+
 
 
     private void loadAndShow(String category) {
@@ -296,49 +335,19 @@ public class MainActivity extends AppCompatActivity {
             newTask.setDueDate(TaskdueDate);
             newTask.setComplete(false);
 
+
             newTask.createTask();  // ← this MUST add the task into studyManager/personalManager/workoutManager
+
+
             dialog.dismiss();
+
         });
 
         dialog.show();
     }
 
-    private int[] calculateTaskProgress(TaskManager manager, String projectName) {
-        if (manager == null) {
-            return new int[]{0, 0, 0};  // [progress, total, complete]
-        }
 
-        Map<String, Task> allTasks = manager.getAllTask();
-        List<Task> projectTasks = allTasks.values().stream()
-                .filter(task -> projectName.equalsIgnoreCase(task.getProjName()))
-                .collect(Collectors.toList());
 
-        int totalTasks = projectTasks.size();
-        if (totalTasks == 0) {
-            return new int[]{0, 0, 0};
-        }
-
-        long completeTasks = projectTasks.stream()
-                .filter(Task::isComplete)
-                .count();
-
-        int progressPercent = (int) ((completeTasks * 100) / totalTasks);
-
-        return new int[]{progressPercent, totalTasks, (int) completeTasks};
-    }
-
-    private TaskManager getManagerByCategory(String category) {
-        switch (category.toLowerCase()) {
-            case "personal":
-                return personalManager;
-            case "study":
-                return studyManager;
-            case "workout":
-                return workoutManager;
-            default:
-                return null;
-        }
-    }
 
 
 
@@ -419,6 +428,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
         }
+
         int progressPercent = totalTasks > 0 ? (completeTasks * 100 / totalTasks) : 0;
 
 
