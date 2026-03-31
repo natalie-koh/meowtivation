@@ -20,10 +20,10 @@ public class PersonalManager extends TaskManager {
         double xpPerTask = (double) getBaseXP() / (allTasks.size() * 2);
         return (int) Math.round(completedTasks * xpPerTask);
     }
-    public static void loadPersonalTasks(Consumer<PersonalManager> callback) {
+    public static void loadPersonalTasks(Consumer<PersonalManager> callback, String user) {
         TaskManager.loadTasksForCategory("Personal", (TaskManager manager) -> {
             MainActivity.personalManager = (PersonalManager) manager;
             callback.accept((PersonalManager) manager);
-        });
+        }, user);
     }
 }

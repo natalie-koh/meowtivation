@@ -21,11 +21,12 @@ public abstract class TaskManager {
 
 
     // Public methods
-    public static void loadTasksForCategory(String category, Consumer<TaskManager> callback) {
+    public static void loadTasksForCategory(String category, Consumer<TaskManager> callback, String user) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
         db.collection("Task")
                 .whereEqualTo("cateName", category)
+                .whereEqualTo("userId", user)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     TaskManager manager = createManagerForCategory(category);

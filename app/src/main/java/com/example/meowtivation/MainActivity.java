@@ -115,7 +115,7 @@ public class MainActivity extends AppCompatActivity {
 //                        showLoading(false);
                         updateButtonLabels();
                     });
-                });
+                }, currentUserId);
                 break;
             case "Personal":
                 PersonalManager.loadPersonalTasks(manager -> {
@@ -125,7 +125,7 @@ public class MainActivity extends AppCompatActivity {
 //                        showLoading(false);
                         updateButtonLabels();
                     });
-                });
+                }, currentUserId);
                 break;
             case "Workout":
                 WorkoutManager.loadWorkoutTasks(manager -> {
@@ -135,7 +135,7 @@ public class MainActivity extends AppCompatActivity {
 //                        showLoading(false);
                         updateButtonLabels();
                     });
-                });
+                }, currentUserId);
                 break;
         }
     }

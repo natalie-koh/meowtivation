@@ -20,10 +20,10 @@ public class WorkoutManager extends TaskManager {
         double xpPerTask = (double) getBaseXP() / (allTasks.size() * 3);
         return (int) Math.round(completedTasks * xpPerTask);
     }
-    public static void loadWorkoutTasks(Consumer<WorkoutManager> callback) {
+    public static void loadWorkoutTasks(Consumer<WorkoutManager> callback, String user) {
         TaskManager.loadTasksForCategory("Workout", (TaskManager manager) -> {
             MainActivity.workoutManager = (WorkoutManager) manager;
             callback.accept((WorkoutManager) manager);
-        });
+        },user);
     }
 }
