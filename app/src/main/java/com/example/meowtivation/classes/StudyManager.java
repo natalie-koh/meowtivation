@@ -20,10 +20,10 @@ public class StudyManager extends TaskManager {
         double xpPerTask = (double) getBaseXP() / (allTasks.size() * 1);
         return (int) Math.round(completedTasks * xpPerTask);
     }
-    public static void loadStudyTasks(Consumer<StudyManager> callback) {
+    public static void loadStudyTasks(Consumer<StudyManager> callback, String user) {
         TaskManager.loadTasksForCategory("Study", (TaskManager manager) -> {
             MainActivity.studyManager = (StudyManager) manager;
             callback.accept((StudyManager) manager);
-        });
+        }, user);
     }
 }
