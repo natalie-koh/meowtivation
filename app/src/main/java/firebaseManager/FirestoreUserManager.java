@@ -61,7 +61,6 @@ public class FirestoreUserManager {
                             System.out.println("  Email: " + user.getEmail());
                             System.out.println("  UID: " + user.getUserId());
                             if (user.getPet() != null) {
-                                System.out.println("  Pet Name: " + user.getPet().getName());
                                 System.out.println("  Pet Species: " + user.getPet());
                             }
                         }

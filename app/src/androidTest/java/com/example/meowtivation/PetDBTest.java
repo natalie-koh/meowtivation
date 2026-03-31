@@ -50,7 +50,6 @@ public class PetDBTest {
         Map<String, Object> map = new HashMap<>();
         map.put("petId", petId);
         map.put("userId", userRef); // Firestore reference type → User/{userId}
-        map.put("name", pet.getName());
         map.put("level", pet.getLevel());
         map.put("xp", pet.getXp());
         map.put("state", pet.getState() != null ? pet.getState().name() : null);
@@ -126,7 +125,7 @@ public class PetDBTest {
                 .addOnSuccessListener(authResult -> {
                     // User document stores only email, password, userId — no pet field
                     User newUser = new User(email, password, userId);
-                    Pet newPet = new Pet(petName);
+                    Pet newPet = new Pet(String.valueOf(userId));
 
                     // In-memory only — pet is attached to the Java object but not written to User document
                     newUser.setPet(newPet);
@@ -203,7 +202,7 @@ public class PetDBTest {
                 .addOnSuccessListener(authResult -> {
                     // User document stores only email, password, userId — no pet field
                     User newUser = new User(email, password, userId);
-                    Pet newPet = new Pet(originalName);
+                    Pet newPet = new Pet(String.valueOf(userId));
                     newUser.setPet(newPet);
 
                     userRef.set(newUser)
@@ -286,7 +285,7 @@ public class PetDBTest {
                 .addOnSuccessListener(authResult -> {
                     // User document stores only email, password, userId — no pet field
                     User newUser = new User(email, password, userId);
-                    Pet firstPet = new Pet(firstPetName);
+                    Pet firstPet = new Pet(String.valueOf(userId));
                     newUser.setPet(firstPet);
 
                     userRef.set(newUser)
@@ -294,7 +293,7 @@ public class PetDBTest {
                                 // Save first pet — should be allowed
                                 savePetIfNotExists(userRef, firstPet,
                                         // onAllowed — attempt to save second pet
-                                        petId -> savePetIfNotExists(userRef, new Pet(secondPetName),
+                                        petId -> savePetIfNotExists(userRef, new Pet(String.valueOf(userId)),
                                                 // onAllowed — second pet should NOT reach here
                                                 secondPetId -> {
                                                     fail("Second pet should not have been allowed");

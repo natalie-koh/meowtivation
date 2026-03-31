@@ -20,6 +20,8 @@ public abstract class TaskManager {
 
 
 
+
+
     // Public methods
     public static void loadTasksForCategory(String category, Consumer<TaskManager> callback, String user) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -78,11 +80,7 @@ public abstract class TaskManager {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
-    public Map<String, Task> getCateTask(String category) {
-        return tasks.entrySet().stream()
-                .filter(e -> e.getValue().getCateName().equalsIgnoreCase(category))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-    }
+
 
 
     // Base XP pool per manager = 200 / 4 = 50

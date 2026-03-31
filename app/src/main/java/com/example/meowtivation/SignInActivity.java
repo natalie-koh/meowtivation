@@ -7,6 +7,9 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.meowtivation.classes.Pet;
+import com.example.meowtivation.classes.User;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class SignInActivity extends AppCompatActivity {
@@ -66,8 +69,19 @@ public class SignInActivity extends AppCompatActivity {
                     });
         });
 
+        // set the pet
+
+
         // Navigate to login
         tvLogin.setOnClickListener(v -> {
+            String currentUserId = "";
+            FirebaseAuth auth = FirebaseAuth.getInstance();
+            if (auth.getCurrentUser() != null) {
+                currentUserId = auth.getCurrentUser().getUid();  // ← Firebase Auth's uid
+            }
+
+            Pet pet = new Pet(currentUserId);
+            pet.createPet();
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         });
