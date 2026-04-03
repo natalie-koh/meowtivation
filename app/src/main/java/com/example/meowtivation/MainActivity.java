@@ -1,5 +1,6 @@
 package com.example.meowtivation;
 
+//for classes
 import com.example.meowtivation.classes.PersonalManager;
 import com.example.meowtivation.classes.Pet;
 import com.example.meowtivation.classes.ProductivityEngine;
@@ -10,21 +11,17 @@ import com.example.meowtivation.classes.WorkoutManager;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import android.annotation.SuppressLint;
+
+//for design
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -33,13 +30,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+// for java
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -47,10 +41,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class MainActivity extends AppCompatActivity {
     public static StudyManager studyManager = new StudyManager();
@@ -61,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
     public static String currentUserId;
     public static MainActivity instance;
     private Pet pet;
+
 
 
     @Override
@@ -75,13 +68,7 @@ public class MainActivity extends AppCompatActivity {
             currentUserId = auth.getCurrentUser().getUid();  // ← Firebase Auth's uid
         }
 
-
-
-        // Setup buttons and initial load
         setupButtons();
-        loadAndShowDefault();  // Load Study by default
-        this.pet = new Pet(currentUserId);
-        loadpet(pet);
 
 
         Button btnlogout = findViewById(R.id.btnLogout);
@@ -89,12 +76,20 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(this, WelcomeActivity.class));
         });
 
+
         // Add button — show popup
         ImageButton btnAdd = findViewById(R.id.btnAdd);
         btnAdd.setOnClickListener(v -> showAddProjectDialog());
 
 
-
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        this.pet = new Pet(currentUserId);
+        loadpet(pet);
+        loadAndShowDefault();
+        updateButtonLabels();
     }
 
     private void setupButtons() {
@@ -113,7 +108,6 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadpet(Pet pet){
         ProductivityEngine.loadPet(pet, currentUserId);
-
     }
 
 
@@ -126,31 +120,38 @@ public class MainActivity extends AppCompatActivity {
 
         int xp = pet.getXp();
 
+
+        int xpPerLevel = 200;
         ProgressBar progressBar = findViewById(R.id.pbCat);
-        progressBar.setMax(100);
-        progressBar.setProgress(xp);
-        tvXP.setText("XP: " + xp + "/100");
-        // Optional: log only when UI updates, after Firestore completes
-        System.out.println("petId: " + pet.getpetId());
+        progressBar.setMax(xpPerLevel);
+        progressBar.setProgress(xp % xpPerLevel);  // Only show progress within current level
+        tvXP.setText("XP: " + (xp % xpPerLevel) + "/" + xpPerLevel);
 
         if (pet.getpetId() != null && !pet.getpetId().trim().isEmpty()) {
             pet.updatePet();
         }
+
+
+
     }
 
 
 
     private void loadAndShow(String category) {
         this.category = category;
+
 //        showLoading(true);
 
         // Load specific manager
         switch (category) {
             case "Study":
                 StudyManager.loadStudyTasks(manager -> {
+                    studyManager = (StudyManager) manager;
                     runOnUiThread(() -> {
                         rebuildProjectsByCategory();
+
                         showProjects(category);
+
 //                        showLoading(false);
                         updateButtonLabels();
                     });
@@ -158,6 +159,7 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case "Personal":
                 PersonalManager.loadPersonalTasks(manager -> {
+                    personalManager = (PersonalManager) manager;
                     runOnUiThread(() -> {
                         rebuildProjectsByCategory();
                         showProjects(category);
@@ -168,6 +170,7 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case "Workout":
                 WorkoutManager.loadWorkoutTasks(manager -> {
+                    workoutManager = (WorkoutManager) manager;
                     runOnUiThread(() -> {
                         rebuildProjectsByCategory();
                         showProjects(category);
@@ -206,16 +209,62 @@ public class MainActivity extends AppCompatActivity {
 
 
 
+
+
+
+
+
     private void showProjects(String category) {
         LinearLayout taskContainer = findViewById(R.id.taskContainer);
         taskContainer.removeAllViews();
+
+        TaskManager manager = null;
+        if ("Study".equals(category)) {
+            manager = studyManager;
+        } else if ("Personal".equals(category)){
+            manager = personalManager;
+        } else if ("Workout".equals(category)){
+            manager = workoutManager;
+        }
+
+        Map<String, Task> allTasks = new HashMap<>();
+        if (manager != null) {
+            allTasks = manager.getAllTask();
+        }
+
         Set<String> projectNames = projectsByCategory.get(category);
         if (projectNames == null) return;
 
+        List<String> completedProjects = new ArrayList<>();
+
         for (String projectName : projectNames) {
-            addProjectCard(projectName, category);
+            int totalTasks = 0;
+            int completeTasks = 0;
+
+            for (Task task : allTasks.values()) {
+                if (projectName.equalsIgnoreCase(task.getProjName())) {
+                    totalTasks++;
+                    if (task.isComplete()) {
+                        completeTasks++;
+                    }
+                }
+            }
+
+            if (totalTasks > 0 && completeTasks < totalTasks) {
+                addProjectCard(projectName, category);
+            } else if (totalTasks > 0 && completeTasks == totalTasks) {
+                completedProjects.add(projectName);
+            }
+        }
+
+
+        for (String completedProject : completedProjects) {
+            projectsByCategory.get(category).remove(completedProject);
+            System.out.println("Completed project removed: " + completedProject);
         }
     }
+
+    //update num in button
     private void updateButtonLabels() {
         Button btnPersonal = findViewById(R.id.btnPersonal);
         Button btnStudy = findViewById(R.id.btnStudy);
@@ -223,18 +272,19 @@ public class MainActivity extends AppCompatActivity {
 
         int personalCount = projectsByCategory
                 .getOrDefault("Personal", Collections.emptySet()).size();
+
         int studyCount = projectsByCategory
                 .getOrDefault("Study", Collections.emptySet()).size();
+
         int workoutCount = projectsByCategory
                 .getOrDefault("Workout", Collections.emptySet()).size();
+
 
         btnPersonal.setText("Personal (" + personalCount + ")");
         btnStudy.setText("Study (" + studyCount + ")");
         btnWorkout.setText("Workout (" + workoutCount + ")");
+
     }
-
-
-
 
 
 
@@ -243,12 +293,11 @@ public class MainActivity extends AppCompatActivity {
     private void showAddProjectDialog() {
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.add_project);
-
         if (dialog.getWindow() != null) {
             // Transparent window so your `proj_border` image shows as the popup
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
 
-            // Optional: width ~85% of screen
+            // Optional: width ~85% of screen || responsive
             dialog.getWindow().setLayout(
                     (int) (getResources().getDisplayMetrics().widthPixels * 0.85),
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -278,6 +327,8 @@ public class MainActivity extends AppCompatActivity {
 
         dialog.show();
     }
+
+
     private void showAddTaskDialog() {
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.add_task);
@@ -302,7 +353,7 @@ public class MainActivity extends AppCompatActivity {
             DatePickerDialog datePickerDialog = new DatePickerDialog(
                     this,
                     (view, year, month, dayOfMonth) -> {
-                        String date = String.format("%02d/%02d/%04d",dayOfMonth, month, year);
+                        String date = String.format("%02d/%02d/%04d",dayOfMonth, month+1, year);
                         etTaskDueDate.setText(date);
                     },
                     calendar.get(Calendar.YEAR),
@@ -327,7 +378,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
             // Create BRAND‑NEW task every time
-            Task newTask = new Task();          // ← move this line here
+            Task newTask = new Task();
             newTask.setTitle(TaskName);
             newTask.setUserId(currentUserId);
             newTask.setProjName(inputprojname);   // must be set
@@ -336,10 +387,10 @@ public class MainActivity extends AppCompatActivity {
             newTask.setComplete(false);
 
 
-            newTask.createTask();  // ← this MUST add the task into studyManager/personalManager/workoutManager
-
-
+            newTask.createTask();  // ← this to send to firebase
             dialog.dismiss();
+            loadAndShow(category);
+            updatePetUI(pet);
 
         });
 
@@ -431,7 +482,6 @@ public class MainActivity extends AppCompatActivity {
 
         int progressPercent = totalTasks > 0 ? (completeTasks * 100 / totalTasks) : 0;
 
-
         ProgressBar progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setBackground(getResources().getDrawable(R.drawable.progress_bar_style, null));
         progressBar.setProgressDrawable(getResources().getDrawable(R.drawable.progress_fill, null));
@@ -465,8 +515,10 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(this, ProjectActivity.class);
             intent.putExtra("PROJECT_NAME", projectName);
             intent.putExtra("PROJECT_CATEGORY", category);
+            intent.putExtra("USER_ID", currentUserId);
             startActivity(intent);
         });
+
 
     }
 }

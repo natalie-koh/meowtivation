@@ -19,10 +19,22 @@ public class PersonalManager extends TaskManager {
                 .filter(Task::isComplete)
                 .count();
 
-        double xpPerTask = (double) getBaseXP() / (allTasks.size() * 2);
-        return (int) Math.round(completedTasks * xpPerTask);
+        //10/2
+
+        double xpPerTask = (double) getBaseXP() / (allTasks.size());
+       // 2 * 5 == 10
+        return (int)(completedTasks * xpPerTask)*10;
 
 
+    }
+
+    public int getTotal(){
+        Map<String, Task> allTasks = getAllTask();
+        if (allTasks.isEmpty()) return 0;
+        // 10 / 2
+        double xpPerTask = (double) getBaseXP()  / (allTasks.size());
+        //10 * 5
+        return (int) Math.round(allTasks.size() * xpPerTask);
     }
     public static void loadPersonalTasks(Consumer<PersonalManager> callback, String user) {
         TaskManager.loadTasksForCategory("Personal", (TaskManager manager) -> {
