@@ -26,8 +26,6 @@ public class WorkoutManager extends TaskManager {
         // 10/5
         double xpPerTask = (double) getBaseXP() / (allTasks.size());
         // 5 * 2 = 10
-        System.out.println("workout all task size: " + allTasks.size());
-
         return (int) Math.round(allTasks.size() * xpPerTask);
     }
     public static void loadWorkoutTasks(Consumer<WorkoutManager> callback, String user) {

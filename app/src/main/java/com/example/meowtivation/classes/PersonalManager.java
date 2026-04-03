@@ -33,7 +33,7 @@ public class PersonalManager extends TaskManager {
         if (allTasks.isEmpty()) return 0;
         // 10 / 2
         double xpPerTask = (double) getBaseXP()  / (allTasks.size());
-        //10 * 5
+
         return (int) Math.round(allTasks.size() * xpPerTask);
     }
     public static void loadPersonalTasks(Consumer<PersonalManager> callback, String user) {
