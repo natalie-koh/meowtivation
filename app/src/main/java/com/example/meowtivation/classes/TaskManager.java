@@ -1,25 +1,20 @@
 package com.example.meowtivation.classes;
 
 // Abstract TaskManager
+import com.example.meowtivation.MainActivity;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public abstract class TaskManager {
-    private static final int MAX_XP_POOL = 200;
+    private static final int MAX_XP_POOL = 40;
     private static final int MAX_TASKS = 4;
 
     private Map<String, Task> tasks = new HashMap<>();
-
-
-
-
-
 
 
     // Public methods
@@ -46,17 +41,22 @@ public abstract class TaskManager {
                     callback.accept(emptyManager);
                 });
     }
+
     private static TaskManager createManagerForCategory(String category) {
         switch (category) {
-            case "Study": return new StudyManager();
-            case "Personal": return new PersonalManager();
-            case "Workout": return new WorkoutManager();
-            default: return new StudyManager();
+            case "Study":
+                return new StudyManager();
+            case "Personal":
+                return new PersonalManager();
+            case "Workout":
+                return new WorkoutManager();
+            default:
+                return new StudyManager();
         }
     }
 
     //add task to hashmap
-    private void addTask(Task task) {
+    void addTask(Task task) {
         if (task.getProjName() != null && !task.getProjName().isEmpty()) {
             // Use TaskId as the key to ensure uniqueness
             if (task.getTaskId() != null) {
@@ -82,12 +82,27 @@ public abstract class TaskManager {
 
 
 
-
-    // Base XP pool per manager = 200 / 4 = 50
-    protected int getBaseXP() {
+    // Base XP pool per manager = 40 / 4 = 10
+    public static int getBaseXP() {
         return MAX_XP_POOL / MAX_TASKS;
     }
+
+
     // Each subclass implements their own XP calculation
     public abstract int calculateXP();
 
+    public static int getTotalXP() {
+        System.out.print("my problem lies here");
+        System.out.println(MainActivity.studyManager.calculateXP());
+        System.out.println(MainActivity.personalManager.calculateXP());
+        return MainActivity.studyManager.calculateXP()
+                + MainActivity.personalManager.calculateXP()
+                + MainActivity.workoutManager.calculateXP();
+    }
+
+    public static int getAllTotal(){
+        System.out.print("pass awayyy");
+        System.out.print(MainActivity.studyManager.getTotal() + MainActivity.personalManager.getTotal() + MainActivity.workoutManager.getTotal());
+        return MainActivity.studyManager.getTotal() + MainActivity.personalManager.getTotal() + MainActivity.workoutManager.getTotal();
+    }
 }

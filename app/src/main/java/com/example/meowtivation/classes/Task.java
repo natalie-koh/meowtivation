@@ -1,30 +1,13 @@
 package com.example.meowtivation.classes;
 
 import android.os.Build;
-import android.widget.Toast;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Consumer;
 
 import com.example.meowtivation.MainActivity;
-import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentId;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.Exclude;
-import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class Task {
@@ -39,6 +22,7 @@ public class Task {
 
     // Required by Firestore toObject()
     public Task() {}
+
     public Task(String title, String cateName, String projName,String dueDate) {
         this.title = title;
         this.cateName = cateName;
@@ -73,12 +57,13 @@ public class Task {
     }
 
     public void createTask() {
+
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         CollectionReference tasksRef = db.collection("Task");
 
         // 1. Quickly get the current count of tasks
         tasksRef.get().addOnSuccessListener(snapshot -> {
-            int nextNumber = snapshot.size() + 1; // e.g., if 5 exist, this is 6
+            int nextNumber = snapshot.size()+ 1; // e.g., if 5 exist, this is 6
             String idString = String.valueOf(nextNumber);
             this.taskId = idString;
 
@@ -86,6 +71,11 @@ public class Task {
             tasksRef.document(idString).set(this)
                     .addOnSuccessListener(aVoid -> {
                         this.taskId = idString;
+                        switch (this.cateName) {
+                            case "Study":    MainActivity.studyManager.addTask(this);   break;
+                            case "Personal": MainActivity.personalManager.addTask(this); break;
+                            case "Workout":  MainActivity.workoutManager.addTask(this);  break;
+                        }
                     });
         });
     }
@@ -148,6 +138,9 @@ public class Task {
         return dueDatetime;
     }
 
+
+    //is to tell firebase here is my duedatevalue
+    //impt
     @com.google.firebase.firestore.PropertyName("dueDateVal")
     public String getDueDateVal() {
         return this.dueDateVal;
@@ -167,6 +160,7 @@ public class Task {
         this.cateName = cateName;
 
     }
+    //firebase dun care
     public void setDueDate(String dueDate) {
         this.dueDateVal = dueDate;
     }

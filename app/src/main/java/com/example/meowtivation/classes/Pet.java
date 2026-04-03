@@ -1,7 +1,5 @@
 package com.example.meowtivation.classes;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -37,12 +35,7 @@ public class Pet {
 
 
     public void levelUp(){
-        int xpThreshold = this.level * 100;
-        if (this.xp >= xpThreshold){
-            this.xp -= xpThreshold;
-            this.level++;
-            System.out.println(" leveled up to level " + this.level + "!");
-        }
+        this.level++;
         updatePet();
     }
 
@@ -68,27 +61,28 @@ public class Pet {
     public int getXp(){
         return xp;
     }
+
     public PetState getState(){
         return state;
     }
     public void setLevel(int setLevel){ this.level = setLevel; }
     public void setPetId(String petId){ this.petId = petId;}
     public void setUserId(String userId){this.userId = userId;}
-    public void setXp(int xp){this.xp = xp;}
+    public void setXp(int xp){
+        if(xp < 0){
+            this.xp = 0;
+        }else {
+            this.xp = xp;
+        }
+    }
     public String getUserId(){ return userId; }
 
     public void updatePet(){
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-
-        if (petId == null || petId.trim().isEmpty()) {
-            System.out.println("Pet.updatePet: petId is null or empty; cannot save.");
-            return;
-        }
-
-
         db.collection("Pet")
                 .document(petId)
                 .set(this);
+
     }
     public void setState(PetState state){
         this.state = state;
@@ -96,19 +90,14 @@ public class Pet {
 
     public void gainXP(int amount) {
         this.xp = amount;
-        levelUp();
         updateState();
 
     }
 
     public void loseXP(int amount) {
-        this.xp = this.xp - amount;
+        this.xp = Math.max(0, this.xp-amount);
         updateState();
         updatePet();
-
-//        if (userId != null) {
-//            saveToFirebase();
-//        }
     }
 
 

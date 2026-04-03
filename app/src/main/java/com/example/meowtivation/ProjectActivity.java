@@ -38,6 +38,7 @@ public class ProjectActivity extends AppCompatActivity {
     private LinearLayout containerOverdue, containerOngoing, containerComplete;
     private String projectName;
     private String projectCategory;
+    private String user_id;
 
     // Store tasks in lists
     private List<String> overdueTasks = new ArrayList<>();
@@ -51,6 +52,7 @@ public class ProjectActivity extends AppCompatActivity {
 
         projectName = getIntent().getStringExtra("PROJECT_NAME");
         projectCategory = getIntent().getStringExtra("PROJECT_CATEGORY");
+        user_id = getIntent().getStringExtra("USER_ID");
 
         TextView tvProjectTitle = findViewById(R.id.tvProjectTitle);
         tvProjectTitle.setText(projectName != null ? projectName : "Project");
