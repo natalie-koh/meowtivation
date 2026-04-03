@@ -56,7 +56,7 @@ public abstract class TaskManager {
     }
 
     //add task to hashmap
-    void addTask(Task task) {
+    public void addTask(Task task) {
         if (task.getProjName() != null && !task.getProjName().isEmpty()) {
             // Use TaskId as the key to ensure uniqueness
             if (task.getTaskId() != null) {
@@ -74,11 +74,7 @@ public abstract class TaskManager {
         return new HashMap<>(tasks);
     }
 
-    public Map<String, Task> getOverdueTasks() {
-        return tasks.entrySet().stream()
-                .filter(e -> e.getValue().isOverdue())
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-    }
+
 
 
 
@@ -92,17 +88,12 @@ public abstract class TaskManager {
     public abstract int calculateXP();
 
     public static int getTotalXP() {
-        System.out.print("my problem lies here");
-        System.out.println(MainActivity.studyManager.calculateXP());
-        System.out.println(MainActivity.personalManager.calculateXP());
-        return MainActivity.studyManager.calculateXP()
+         return MainActivity.studyManager.calculateXP()
                 + MainActivity.personalManager.calculateXP()
                 + MainActivity.workoutManager.calculateXP();
     }
 
     public static int getAllTotal(){
-        System.out.print("pass awayyy");
-        System.out.print(MainActivity.studyManager.getTotal() + MainActivity.personalManager.getTotal() + MainActivity.workoutManager.getTotal());
         return MainActivity.studyManager.getTotal() + MainActivity.personalManager.getTotal() + MainActivity.workoutManager.getTotal();
     }
 }

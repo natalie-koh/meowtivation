@@ -12,7 +12,6 @@ public class User {
 
     private Map<String, User> users = new HashMap<>();
     private FirebaseFirestore db;
-    private boolean isLoaded = false;
     private String email;
     private String password;
     private int userId;
