@@ -41,11 +41,11 @@ public class Pet {
 
     public void updateState(){
         // Logic can be customized based on your game rules
-        if (this.xp >= 80) {
+        if (this.xp >= 140) {
             this.state = PetState.Happy;
-        } else if (this.xp >= 50) {
+        } else if (this.xp >= 80) {
             this.state = PetState.Normal;
-        } else if (this.xp >= 20) {
+        } else if (this.xp >= 40) {
             this.state = PetState.Tired;
         } else {
             this.state = PetState.Stressed;
