@@ -5,14 +5,15 @@ import com.example.meowtivation.MainActivity;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public abstract class TaskManager {
-    private static final int MAX_XP_POOL = 40;
-    private static final int MAX_TASKS = 4;
+
 
     private Map<String, Task> tasks = new HashMap<>();
 
@@ -24,6 +25,7 @@ public abstract class TaskManager {
         db.collection("Task")
                 .whereEqualTo("cateName", category)
                 .whereEqualTo("userId", user)
+                .whereEqualTo("complete", false)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     TaskManager manager = createManagerForCategory(category);
@@ -70,6 +72,7 @@ public abstract class TaskManager {
     }
 
 
+
     public Map<String, Task> getAllTask() {
         return new HashMap<>(tasks);
     }
@@ -78,22 +81,39 @@ public abstract class TaskManager {
 
 
 
-    // Base XP pool per manager = 40 / 4 = 10
-    public static int getBaseXP() {
-        return MAX_XP_POOL / MAX_TASKS;
-    }
+
 
 
     // Each subclass implements their own XP calculation
-    public abstract int calculateXP();
+    public abstract double calculateXP();
+    public static double totalXP;
 
-    public static int getTotalXP() {
-         return MainActivity.studyManager.calculateXP()
-                + MainActivity.personalManager.calculateXP()
-                + MainActivity.workoutManager.calculateXP();
+    // get their current completed xp across all managers
+    public static double getTotalXP() {
+        int baseXP = 10;
+        totalXP = MainActivity.personalManager.calculateXP() + MainActivity.workoutManager.calculateXP() + MainActivity.studyManager.calculateXP();
+        double earnedXP =  baseXP * totalXP;
+
+        return earnedXP;
     }
 
-    public static int getAllTotal(){
-        return MainActivity.studyManager.getTotal() + MainActivity.personalManager.getTotal() + MainActivity.workoutManager.getTotal();
+    public void removeCompletedFromMemory() {
+        Map<String, Task> allTasks = getAllTask();
+        List<String> tasksToRemove = new ArrayList<>();
+
+        for (Map.Entry<String, Task> entry : allTasks.entrySet()) {
+            if (entry.getValue().isComplete()) {
+                tasksToRemove.add(entry.getKey());
+            }
+        }
+
+        for (String taskId : tasksToRemove) {
+            tasks.remove(taskId);
+            System.out.println("Completed task removed from memory: " + taskId);
+        }
     }
+
+
+
+
 }

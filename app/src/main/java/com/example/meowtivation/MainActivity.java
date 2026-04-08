@@ -16,6 +16,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -39,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -109,6 +111,7 @@ public class MainActivity extends AppCompatActivity {
     private Handler animHandler = new Handler();
     private Runnable animRunnable;
 
+
     private void updatePetImage(Pet pet) {
         stopAnimation();
 
@@ -160,6 +163,8 @@ public class MainActivity extends AppCompatActivity {
         stopAnimation();
     }
 
+
+
     private void loadAndShowDefault() {
         loadAndShow("Study");
     }
@@ -176,14 +181,14 @@ public class MainActivity extends AppCompatActivity {
 
         ProductivityEngine.updatePetFromTasks(pet);
 
-        int xp = pet.getXp();
+        double xp = pet.getXp();
 
 
         int xpPerLevel = 200;
         ProgressBar progressBar = findViewById(R.id.pbCat);
         progressBar.setMax(xpPerLevel);
-        progressBar.setProgress(xp % xpPerLevel);  // Only show progress within current level
-        tvXP.setText("XP: " + (xp % xpPerLevel) + "/" + xpPerLevel);
+        progressBar.setProgress((int) xp);  // Only show progress within current level
+        tvXP.setText("XP: " + (xp) + "/" + xpPerLevel);
 
         updatePetImage(pet);
 
@@ -209,7 +214,6 @@ public class MainActivity extends AppCompatActivity {
                     studyManager = (StudyManager) manager;
                     runOnUiThread(() -> {
                         rebuildProjectsByCategory();
-
                         showProjects(category);
 
 //                        showLoading(false);
@@ -316,10 +320,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
 
-        for (String completedProject : completedProjects) {
-            projectsByCategory.get(category).remove(completedProject);
-            System.out.println("Completed project removed: " + completedProject);
-        }
+
+
     }
 
     //update num in button

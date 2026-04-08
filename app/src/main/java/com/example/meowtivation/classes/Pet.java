@@ -6,7 +6,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 // Pet Class
 public class Pet {
     private int level;
-    private int xp;
+    private double xp;
     private PetState state;
 
     private String userId;
@@ -35,8 +35,9 @@ public class Pet {
 
 
     public void levelUp(){
-        this.level++;
-        updatePet();
+        if (this.xp >= 200) {
+            this.level += 1;
+        }
     }
 
     public void updateState(){
@@ -58,7 +59,7 @@ public class Pet {
     public int getLevel(){
         return level;
     }
-    public int getXp(){
+    public double getXp(){
         return xp;
     }
 
@@ -68,7 +69,7 @@ public class Pet {
     public void setLevel(int setLevel){ this.level = setLevel; }
     public void setPetId(String petId){ this.petId = petId;}
     public void setUserId(String userId){this.userId = userId;}
-    public void setXp(int xp){
+    public void setXp(double xp){
         if(xp < 0){
             this.xp = 0;
         }else {
@@ -88,16 +89,15 @@ public class Pet {
         this.state = state;
     }
 
-    public void gainXP(int amount) {
-        this.xp = amount;
+    public void gainXP(double amount) {
+        this.xp += amount;
         updateState();
 
     }
 
-    public void loseXP(int amount) {
+    public void loseXP(double amount) {
         this.xp = Math.max(0, this.xp-amount);
         updateState();
-        updatePet();
     }
 
 

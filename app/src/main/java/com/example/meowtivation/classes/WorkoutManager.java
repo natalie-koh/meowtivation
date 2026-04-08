@@ -7,27 +7,22 @@ import java.util.function.Consumer;
 
 // WorkoutManager
 public class WorkoutManager extends TaskManager {
+    private static final int BASEXP = 10;
 
     @Override
-    public int calculateXP() {
+    public double calculateXP() {
         Map<String, Task> allTasks = getAllTask();
         if (allTasks.isEmpty()) return 0;
 
+        // Count tasks marked as complete (just now in this session)
         int completedTasks = (int) allTasks.values().stream()
                 .filter(Task::isComplete)
                 .count();
 
-        double xpPerTask = (double) getBaseXP() / (allTasks.size());
-        return (int) Math.round(completedTasks * xpPerTask);
+        double xpPerTask = 1.0 * completedTasks;
+        return xpPerTask;
     }
-    public int getTotal(){
-        Map<String, Task> allTasks = getAllTask();
-        if (allTasks.isEmpty()) return 0;
-        // 10/5
-        double xpPerTask = (double) getBaseXP() / (allTasks.size());
-        // 5 * 2 = 10
-        return (int) Math.round(allTasks.size() * xpPerTask);
-    }
+
     public static void loadWorkoutTasks(Consumer<WorkoutManager> callback, String user) {
         TaskManager.loadTasksForCategory("Workout", (TaskManager manager) -> {
             MainActivity.workoutManager = (WorkoutManager) manager;
