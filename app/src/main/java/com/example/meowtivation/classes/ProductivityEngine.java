@@ -60,8 +60,9 @@ public class ProductivityEngine {
     }
 
 
+    //get all the tasks
 
-    public static int getAllTask(){
+    public static Map getAllTask(){
         Map<String, Task> allTasks = new HashMap<>();
 
         // collect all tasks from all managers
@@ -75,65 +76,68 @@ public class ProductivityEngine {
             allTasks.putAll(MainActivity.workoutManager.getAllTask());
         }
 
-        int allTaskSize = TaskManager.getAllTotal();
 
-        return allTaskSize;
+        return allTasks;
     }
+
 
 
 
 
     public static void updatePetFromTasks(Pet pet) {
+        Map<String, Task> allTasks = getAllTask();
 
-        Map<String, Task> allTasks = new HashMap<>();
-
-        // collect all tasks from all managers
-        if (MainActivity.studyManager != null) {
-            allTasks.putAll(MainActivity.studyManager.getAllTask());
-        }
-        if (MainActivity.personalManager != null) {
-            allTasks.putAll(MainActivity.personalManager.getAllTask());
-        }
-        if (MainActivity.workoutManager != null) {
-            allTasks.putAll(MainActivity.workoutManager.getAllTask());
+        int totalOverdueDays = 0;
+        for (Task task : allTasks.values()) {
+            if (task.getDueDate() == null) continue;
+            if (task.isOverdue() && !task.isComplete()) {  // Only penalize incomplete overdue
+                System.out.println(task.getProjName());
+                totalOverdueDays++;
+            }
         }
 
-
-        // step 1: completion‑based XP (0–100)
-
-        int totalXP =  TaskManager.getTotalXP();
-        System.out.println(totalXP);
+        // Award XP and remove completed tasks
+        double totalXP = TaskManager.getTotalXP();
 
         if (totalXP > 0) {
             pet.gainXP(totalXP);
             System.out.println("Pet gained " + totalXP + " XP.");
+            TaskManager.totalXP = 0;
+
+            MainActivity.personalManager.removeCompletedFromMemory();
+            MainActivity.workoutManager.removeCompletedFromMemory();
+            MainActivity.studyManager.removeCompletedFromMemory();
         }
 
-        // step 2: overdue‑day penalty
-        int totalOverdueDays = 0;
-        for (Task task : allTasks.values()) {
-            if (task.getDueDate() == null) continue;
-
-            long daysOverdue = 0;
-
-
-            if (task.isOverdue() && !task.isComplete()){
-                totalOverdueDays += daysOverdue;
-            }
+        // Apply overdue penalty (only if incomplete tasks are overdue)
+        int penalty = (int) Math.min(getTotalOverdueDays(totalOverdueDays) * 5, 10);
+        if (penalty > 0) {
+            pet.loseXP(penalty);
+            System.out.println();
+            System.out.println("Pet lost: " + penalty);
         }
 
-        int penalty = (int) Math.min(totalOverdueDays * 5, 10);
-
-        pet.loseXP(penalty); // penalty reduces XP
-        System.out.println("Pet lose: " + penalty);
+        // Level up if threshold reached
         int xpPerLevel = 200;
-        if (pet.getXp() == xpPerLevel){
-            pet.setXp(0);
+        if (pet.getXp() >= xpPerLevel) {
+            double diff = pet.getXp() - xpPerLevel;
             pet.levelUp();
+            pet.setXp(diff);
         }
+
         pet.updatePet();
     }
 
+    private static int getTotalOverdueDays(int totalOverdueDays) {
+        return totalOverdueDays;
+    }
+
+    private static void removeCompletedTasksFromMemory() {
+        // Remove from in-memory map only
+        MainActivity.personalManager.removeCompletedFromMemory();
+        MainActivity.workoutManager.removeCompletedFromMemory();
+        MainActivity.studyManager.removeCompletedFromMemory();
+    }
 
 
 

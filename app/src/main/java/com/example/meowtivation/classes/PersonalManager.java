@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 public class PersonalManager extends TaskManager {
 
     @Override
-    public int calculateXP() {
+    public double calculateXP() {
 
 
         Map<String, Task> allTasks = getAllTask();
@@ -21,21 +21,14 @@ public class PersonalManager extends TaskManager {
 
         //10/2
 
-        double xpPerTask = (double) getBaseXP() / (allTasks.size());
-       // 2 * 5 == 10
-        return (int)(completedTasks * xpPerTask)*10;
+        double xpPerTask = 1.5 * completedTasks;
+
+        return xpPerTask;
 
 
     }
 
-    public int getTotal(){
-        Map<String, Task> allTasks = getAllTask();
-        if (allTasks.isEmpty()) return 0;
-        // 10 / 2
-        double xpPerTask = (double) getBaseXP()  / (allTasks.size());
 
-        return (int) Math.round(allTasks.size() * xpPerTask);
-    }
     public static void loadPersonalTasks(Consumer<PersonalManager> callback, String user) {
         TaskManager.loadTasksForCategory("Personal", (TaskManager manager) -> {
             MainActivity.personalManager = (PersonalManager) manager;

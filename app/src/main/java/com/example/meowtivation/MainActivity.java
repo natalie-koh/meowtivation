@@ -16,9 +16,11 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
@@ -38,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -53,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
     public static String currentUserId;
     public static MainActivity instance;
     private Pet pet;
+    private ImageView petImageView;
 
 
 
@@ -80,6 +84,7 @@ public class MainActivity extends AppCompatActivity {
         // Add button — show popup
         ImageButton btnAdd = findViewById(R.id.btnAdd);
         btnAdd.setOnClickListener(v -> showAddProjectDialog());
+        petImageView = findViewById(R.id.imgCat);
 
 
     }
@@ -102,6 +107,64 @@ public class MainActivity extends AppCompatActivity {
         btnWorkout.setOnClickListener(v -> loadAndShow("Workout"));
     }
 
+    private boolean frameToggle = false;
+    private Handler animHandler = new Handler();
+    private Runnable animRunnable;
+
+
+    private void updatePetImage(Pet pet) {
+        stopAnimation();
+
+        switch (pet.getState()) {
+            case Happy:
+                startAnimation(R.drawable.happy1, R.drawable.happy2);
+                System.out.println("happy");
+                break;
+            case Normal:
+                startAnimation(R.drawable.normal1, R.drawable.normal2);
+                System.out.println("normal");
+                break;
+            case Tired:
+                startAnimation(R.drawable.tired1, R.drawable.tired2);
+                System.out.println("tired");
+                break;
+            case Stressed:
+                startAnimation(R.drawable.stressed1, R.drawable.stressed2);
+                System.out.println("stressed");
+                break;
+        }
+    }
+
+    private void startAnimation(int frame1, int frame2) {
+        animRunnable = new Runnable() {
+            @Override
+            public void run() {
+                petImageView.setImageResource(frameToggle ? frame1 : frame2);
+                frameToggle = !frameToggle;
+                animHandler.postDelayed(this, 500);
+            }
+        };
+        animHandler.post(animRunnable);
+    }
+
+
+
+    private void stopAnimation() {
+        if (animRunnable != null) {
+            animHandler.removeCallbacks(animRunnable);
+            animRunnable = null;
+        }
+        frameToggle = false;
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopAnimation();
+    }
+
+
+
     private void loadAndShowDefault() {
         loadAndShow("Study");
     }
@@ -118,14 +181,16 @@ public class MainActivity extends AppCompatActivity {
 
         ProductivityEngine.updatePetFromTasks(pet);
 
-        int xp = pet.getXp();
+        double xp = pet.getXp();
 
 
         int xpPerLevel = 200;
         ProgressBar progressBar = findViewById(R.id.pbCat);
         progressBar.setMax(xpPerLevel);
-        progressBar.setProgress(xp % xpPerLevel);  // Only show progress within current level
-        tvXP.setText("XP: " + (xp % xpPerLevel) + "/" + xpPerLevel);
+        progressBar.setProgress((int) xp);  // Only show progress within current level
+        tvXP.setText("XP: " + (xp) + "/" + xpPerLevel);
+
+        updatePetImage(pet);
 
         if (pet.getpetId() != null && !pet.getpetId().trim().isEmpty()) {
             pet.updatePet();
@@ -149,11 +214,9 @@ public class MainActivity extends AppCompatActivity {
                     studyManager = (StudyManager) manager;
                     runOnUiThread(() -> {
                         rebuildProjectsByCategory();
-
                         showProjects(category);
 
 //                        showLoading(false);
-                        updateButtonLabels();
                     });
                 }, currentUserId);
                 break;
@@ -164,7 +227,6 @@ public class MainActivity extends AppCompatActivity {
                         rebuildProjectsByCategory();
                         showProjects(category);
 //                        showLoading(false);
-                        updateButtonLabels();
                     });
                 }, currentUserId);
                 break;
@@ -175,7 +237,7 @@ public class MainActivity extends AppCompatActivity {
                         rebuildProjectsByCategory();
                         showProjects(category);
 //                        showLoading(false);
-                        updateButtonLabels();
+
                     });
                 }, currentUserId);
                 break;
@@ -258,10 +320,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
 
-        for (String completedProject : completedProjects) {
-            projectsByCategory.get(category).remove(completedProject);
-            System.out.println("Completed project removed: " + completedProject);
-        }
+
+
     }
 
     //update num in button
