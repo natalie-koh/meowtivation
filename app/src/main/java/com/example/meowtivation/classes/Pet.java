@@ -1,7 +1,11 @@
 package com.example.meowtivation.classes;
 
+import android.os.Build;
+
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.time.LocalDate;
 
 // Pet Class
 public class Pet {
@@ -19,7 +23,6 @@ public class Pet {
         this.state = PetState.Normal;
         this.userId = userId;
 
-
     }
 
     public Pet() {
@@ -32,6 +35,8 @@ public class Pet {
     public String getpetId() {
         return petId;
     }
+
+
 
 
     public void levelUp(){
@@ -79,6 +84,10 @@ public class Pet {
     public String getUserId(){ return userId; }
 
     public void updatePet(){
+        if (petId == null || petId.trim().isEmpty()) {
+            System.out.println("DEBUG: petId is null, skipping updatePet");
+            return; // guard clause
+        }
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         db.collection("Pet")
                 .document(petId)

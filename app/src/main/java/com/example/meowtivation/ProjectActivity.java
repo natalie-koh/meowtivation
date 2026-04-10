@@ -76,30 +76,43 @@ public class ProjectActivity extends AppCompatActivity {
 
 
     private void loadTasksForProject() {
-        TaskManager manager = getManagerByCategory(projectCategory);
-        if (manager == null) return;
+        switch (projectCategory) {
+            case "Study":
+                StudyManager.loadStudyTasks(manager -> {
+                    MainActivity.studyManager = (StudyManager) manager;
+                    runOnUiThread(() -> populateTaskViews(manager));
+                }, user_id);
+                break;
+            case "Personal":
+                PersonalManager.loadPersonalTasks(manager -> {
+                    MainActivity.personalManager = (PersonalManager) manager;
+                    runOnUiThread(() -> populateTaskViews(manager));
+                }, user_id);
+                break;
+            case "Workout":
+                WorkoutManager.loadWorkoutTasks(manager -> {
+                    MainActivity.workoutManager = (WorkoutManager) manager;
+                    runOnUiThread(() -> populateTaskViews(manager));
+                }, user_id);
+                break;
+        }
+    }
 
+    private void populateTaskViews(TaskManager manager) {
         containerOverdue.removeAllViews();
         containerOngoing.removeAllViews();
         containerComplete.removeAllViews();
-
         overdueTasks.clear();
         ongoingTasks.clear();
         completeTasks.clear();
-
-        String currentUserId = MainActivity.currentUserId;
 
         for (Task t : manager.getAllTask().values()) {
             String tProj = (t.getProjName() != null) ? t.getProjName().trim() : "";
             String currentProj = (projectName != null) ? projectName.trim() : "";
             String tUserId = (t.getUserId() != null) ? t.getUserId().trim() : "";
 
-            // Filter by current user ID AND project name
-            if (currentProj.equalsIgnoreCase(tProj) && currentUserId.equals(tUserId)) {
-                String status = getTaskStatus(t);
-                String dateText = t.getDueDateVal();
-                addTaskToSection(t.getTitle(), status, dateText);
-                System.out.println(dateText);
+            if (currentProj.equalsIgnoreCase(tProj) && user_id.equals(tUserId)) {
+                addTaskToSection(t.getTitle(), getTaskStatus(t), t.getDueDateVal());
             }
         }
     }
@@ -116,33 +129,32 @@ public class ProjectActivity extends AppCompatActivity {
         }
     }
 
-        private void moveTaskToComplete (String taskName, LinearLayout taskRow, String fromSection, String dueDate){
-            // Remove from current section
-            switch (fromSection) {
-                case "Overdue":
-                    containerOverdue.removeView(taskRow);
-                    overdueTasks.remove(taskName);
-                    break;
-                case "Ongoing":
-                    containerOngoing.removeView(taskRow);
-                    ongoingTasks.remove(taskName);
-                    break;
-            }
-
-            // Mark as completed in the manager's Task
-            TaskManager manager = getManagerByCategory(projectCategory);
-            if (manager != null) {
-                manager.getAllTask().values().stream()
-                        .filter(t -> taskName.equals(t.getTitle()) && projectName.equals(t.getProjName()))
-                        .findFirst()
-                        .ifPresent(t -> t.setComplete(true));
-            }
-
-
-            // Add to complete
-            addTaskToSection(taskName, "Complete", dueDate);
-            Toast.makeText(this, taskName + " completed!", Toast.LENGTH_SHORT).show();
+    private void moveTaskToComplete(String taskName, LinearLayout taskRow, String fromSection, String dueDate) {
+        switch (fromSection) {
+            case "Overdue":
+                containerOverdue.removeView(taskRow);
+                overdueTasks.remove(taskName);
+                break;
+            case "Ongoing":
+                containerOngoing.removeView(taskRow);
+                ongoingTasks.remove(taskName);
+                break;
         }
+
+        TaskManager manager = getManagerByCategory(projectCategory);
+        if (manager != null) {
+            manager.getAllTask().values().stream()
+                    .filter(t -> taskName.equals(t.getTitle()) && projectName.equals(t.getProjName()))
+                    .findFirst()
+                    .ifPresent(t -> {
+                        t.setComplete(true);
+                        t.editTask(); // ✅ save to Firebase
+                    });
+        }
+
+        addTaskToSection(taskName, "Complete", dueDate);
+        Toast.makeText(this, taskName + " completed!", Toast.LENGTH_SHORT).show();
+    }
 
         private TaskManager getManagerByCategory (String category){
             switch (category.toLowerCase()) {
@@ -253,22 +265,6 @@ public class ProjectActivity extends AppCompatActivity {
             if (status.equals("Complete")) {
                 checkboxImage.setImageResource(R.drawable.ic_checked);
                 isChecked[0] = true;
-                TaskManager manager = getManagerByCategory(projectCategory);
-                if (manager != null) {
-                    manager.getAllTask().values().stream()
-                            .filter(t -> taskName.equals(t.getTitle()) && projectName.equals(t.getProjName()))
-                            .findFirst()
-                            .ifPresent(t -> {
-                                // 2. Update the local object
-                                t.setComplete(true);
-                                t.editTask();
-
-                                Toast.makeText(this, "Title updated!", Toast.LENGTH_SHORT).show();
-
-                                // 4. Remove focus from the EditText to hide the keyboard
-                                tvTask.clearFocus();
-                            });
-                }
             }
 
             taskRow.addView(checkboxImage);

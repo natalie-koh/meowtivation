@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.firebase.database)
 
     // ✅ Local Unit Tests (src/test/) — JUnit 5
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.0")

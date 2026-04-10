@@ -25,7 +25,6 @@ public abstract class TaskManager {
         db.collection("Task")
                 .whereEqualTo("cateName", category)
                 .whereEqualTo("userId", user)
-                .whereEqualTo("complete", false)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     TaskManager manager = createManagerForCategory(category);

@@ -146,8 +146,15 @@ public class Task {
     public String getDueDateVal() {
         return this.dueDateVal;
     }
+
+    @com.google.firebase.firestore.PropertyName("complete")
     public boolean isComplete() {
         return isComplete;
+    }
+
+    @com.google.firebase.firestore.PropertyName("complete")
+    public void setComplete(boolean isComplete) {
+        this.isComplete = isComplete;
     }
 
 
@@ -167,9 +174,6 @@ public class Task {
     }
     public void setProjName(String projName){
         this.projName = projName;
-    }
-    public void setComplete(boolean Iscomplete){
-        this.isComplete = Iscomplete;
     }
 
 

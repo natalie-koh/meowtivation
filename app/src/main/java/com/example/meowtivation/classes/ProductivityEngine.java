@@ -1,10 +1,14 @@
 package com.example.meowtivation.classes;
 
+import android.os.Build;
+
+import com.example.meowtivation.LoginActivity;
 import com.example.meowtivation.MainActivity;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -104,18 +108,10 @@ public class ProductivityEngine {
             System.out.println("Pet gained " + totalXP + " XP.");
             TaskManager.totalXP = 0;
 
-            MainActivity.personalManager.removeCompletedFromMemory();
-            MainActivity.workoutManager.removeCompletedFromMemory();
-            MainActivity.studyManager.removeCompletedFromMemory();
         }
 
         // Apply overdue penalty (only if incomplete tasks are overdue)
-        int penalty = (int) Math.min(getTotalOverdueDays(totalOverdueDays) * 5, 10);
-        if (penalty > 0) {
-            pet.loseXP(penalty);
-            System.out.println();
-            System.out.println("Pet lost: " + penalty);
-        }
+
 
         // Level up if threshold reached
         int xpPerLevel = 200;
@@ -125,19 +121,37 @@ public class ProductivityEngine {
             pet.setXp(diff);
         }
 
-        pet.updatePet();
+        if (pet.getpetId() != null && !pet.getpetId().trim().isEmpty()) {
+            pet.updatePet();
+        }
     }
 
+    public static void penalty(Pet pet){
+        Map<String, Task> allTasks = getAllTask();
+
+        int totalOverdueDays = 0;
+        for (Task task : allTasks.values()) {
+            if (task.getDueDate() == null) continue;
+            if (task.isOverdue() && !task.isComplete()) {  // Only penalize incomplete overdue
+                System.out.println(task.getProjName());
+                totalOverdueDays++;
+            }
+        }
+
+        int penalty = (int) Math.min(getTotalOverdueDays(totalOverdueDays) * 5, 10);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (penalty > 0) {
+                pet.loseXP(penalty);
+                System.out.println("Pet lost: " + penalty);
+            }
+        }
+    }
     private static int getTotalOverdueDays(int totalOverdueDays) {
         return totalOverdueDays;
+
     }
 
-    private static void removeCompletedTasksFromMemory() {
-        // Remove from in-memory map only
-        MainActivity.personalManager.removeCompletedFromMemory();
-        MainActivity.workoutManager.removeCompletedFromMemory();
-        MainActivity.studyManager.removeCompletedFromMemory();
-    }
+
 
 
 
