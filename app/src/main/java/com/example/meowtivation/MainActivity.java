@@ -207,7 +207,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadpet(Pet pet){
-        ProductivityEngine.loadPet(pet, currentUserId, null);
+        ProductivityEngine.loadPet(pet, currentUserId, () -> {
+            runOnUiThread(() -> updatePetUI(pet)); // ← only called once Firebase responds
+        });
 
     }
 
@@ -478,7 +480,7 @@ public class MainActivity extends AppCompatActivity {
             newTask.createTask();  // ← this to send to firebase
             dialog.dismiss();
             loadAndShow(category);
-            updatePetUI(pet);
+
 
         });
 

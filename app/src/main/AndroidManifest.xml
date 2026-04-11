@@ -15,30 +15,34 @@
         android:usesCleartextTraffic="true">
         <activity
             android:name=".WelcomeActivity"
-            android:theme="@style/Theme.Meowtivation.NoActionBar"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.Meowtivation.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <activity
             android:name=".MainActivity"
-            android:theme="@style/Theme.Meowtivation.NoActionBar"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Meowtivation.NoActionBar" />
         <activity
             android:name=".LoginActivity"
-            android:theme="@style/Theme.Meowtivation.NoActionBar"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Meowtivation.NoActionBar" />
         <activity
             android:name=".SignInActivity"
-            android:theme="@style/Theme.Meowtivation.NoActionBar"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Meowtivation.NoActionBar" />
         <activity
             android:name=".ProjectActivity"
-            android:theme="@style/Theme.Meowtivation.NoActionBar"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Meowtivation.NoActionBar" />
+        <activity
+            android:name=".TaskActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Meowtivation.NoActionBar" />
     </application>
 
 </manifest>

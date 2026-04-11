@@ -5,6 +5,7 @@ import static com.example.meowtivation.MainActivity.studyManager;
 import static com.example.meowtivation.MainActivity.workoutManager;
 
 import android.app.Dialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
@@ -102,6 +103,22 @@ public class ProjectActivity extends AppCompatActivity {
                 }, user_id);
                 break;
         }
+        AppCompatButton btnMoreOngoing = findViewById(R.id.btnMoreOngoing);
+        AppCompatButton btnMoreOverdue = findViewById(R.id.btnMoreOverdue);
+        AppCompatButton btnMoreComplete = findViewById(R.id.btnMoreComplete);
+
+        btnMoreOngoing.setOnClickListener(v -> openFullTaskList("Ongoing"));
+        btnMoreOverdue.setOnClickListener(v -> openFullTaskList("Overdue"));
+        btnMoreComplete.setOnClickListener(v -> openFullTaskList("Complete"));
+    }
+
+    private void openFullTaskList(String section) {
+        Intent intent = new Intent(this, TaskActivity.class);
+        intent.putExtra("PROJECT_NAME", projectName);
+        intent.putExtra("PROJECT_CATEGORY", projectCategory);
+        intent.putExtra("USER_ID", user_id);
+        intent.putExtra("SECTION", section);
+        startActivity(intent);
     }
 
     private void populateTaskViews(TaskManager manager) {
@@ -274,7 +291,9 @@ public class ProjectActivity extends AppCompatActivity {
                                     if (pet != null) {
                                         pet.gainXP(xp);
                                         pet.levelUp();
+                                        pet.updateState();
                                         pet.updatePet();
+
                                     }               // ← pass the calculated amount
                                     System.out.println("Pet gained: " + xp );
 
