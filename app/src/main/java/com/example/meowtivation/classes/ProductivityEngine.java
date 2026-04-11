@@ -1,10 +1,14 @@
 package com.example.meowtivation.classes;
 
+import android.os.Build;
+
+import com.example.meowtivation.LoginActivity;
 import com.example.meowtivation.MainActivity;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,44 +22,37 @@ public class ProductivityEngine {
         this.taskManager = taskManager;
     }
 
-    public static void loadPet(Pet pet, String userId) {
+    public static void loadPet(Pet pet, String userId, Runnable onLoaded) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-
         db.collection("Pet")
                 .whereEqualTo("userId", userId)
-                .limit(1)  // assume 1 Pet per user
+                .limit(1)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     if (!queryDocumentSnapshots.isEmpty()) {
-                        // single document case
                         DocumentSnapshot document = queryDocumentSnapshots.getDocuments().get(0);
                         Pet p = document.toObject(Pet.class);
-
                         pet.setPetId(p.getpetId());
                         pet.setLevel(p.getLevel());
                         pet.setXp(p.getXp());
                         pet.setState(p.getState());
                         pet.setUserId(userId);
-                        System.out.println(userId);
-
                     } else {
                         pet.setLevel(1);
                         pet.setXp(10);
                         pet.setState(PetState.Normal);
                         pet.setUserId(userId);
-                        pet.setPetId(pet.getpetId());
-
                         pet.createPet();
                     }
-                    System.out.println(userId);
-                    System.out.println("loadPet loaded: " + pet.getpetId());
+
+                    // Run callback AFTER pet is fully loaded
+                    if (onLoaded != null) onLoaded.run();
 
                     if (MainActivity.instance != null) {
                         MainActivity.instance.runOnUiThread(() -> {
                             MainActivity.instance.updatePetUI(pet);
                         });
                     }
-
                 });
     }
 
@@ -84,7 +81,18 @@ public class ProductivityEngine {
 
 
 
-    public static void updatePetFromTasks(Pet pet) {
+
+
+
+
+
+        // Apply overdue penalty (only if incomplete tasks are overdue)
+
+
+        // Level up if threshold reached
+
+
+    public static void penalty(Pet pet){
         Map<String, Task> allTasks = getAllTask();
 
         int totalOverdueDays = 0;
@@ -96,48 +104,20 @@ public class ProductivityEngine {
             }
         }
 
-        // Award XP and remove completed tasks
-        double totalXP = TaskManager.getTotalXP();
-
-        if (totalXP > 0) {
-            pet.gainXP(totalXP);
-            System.out.println("Pet gained " + totalXP + " XP.");
-            TaskManager.totalXP = 0;
-
-            MainActivity.personalManager.removeCompletedFromMemory();
-            MainActivity.workoutManager.removeCompletedFromMemory();
-            MainActivity.studyManager.removeCompletedFromMemory();
-        }
-
-        // Apply overdue penalty (only if incomplete tasks are overdue)
         int penalty = (int) Math.min(getTotalOverdueDays(totalOverdueDays) * 5, 10);
-        if (penalty > 0) {
-            pet.loseXP(penalty);
-            System.out.println();
-            System.out.println("Pet lost: " + penalty);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (penalty > 0) {
+                pet.loseXP(penalty);
+                System.out.println("Penalty works");
+            }
         }
-
-        // Level up if threshold reached
-        int xpPerLevel = 200;
-        if (pet.getXp() >= xpPerLevel) {
-            double diff = pet.getXp() - xpPerLevel;
-            pet.levelUp();
-            pet.setXp(diff);
-        }
-
-        pet.updatePet();
     }
-
     private static int getTotalOverdueDays(int totalOverdueDays) {
         return totalOverdueDays;
+
     }
 
-    private static void removeCompletedTasksFromMemory() {
-        // Remove from in-memory map only
-        MainActivity.personalManager.removeCompletedFromMemory();
-        MainActivity.workoutManager.removeCompletedFromMemory();
-        MainActivity.studyManager.removeCompletedFromMemory();
-    }
+
 
 
 

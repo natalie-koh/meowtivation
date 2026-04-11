@@ -1,6 +1,7 @@
 package com.example.meowtivation;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -9,15 +10,23 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
 
+
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etEmail, etPassword;
     private FirebaseAuth firebaseAuth;
+    public static LoginActivity instance;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        instance = this;
 
         firebaseAuth = FirebaseAuth.getInstance();
 
@@ -44,6 +53,7 @@ public class LoginActivity extends AppCompatActivity {
 
             firebaseAuth.signInWithEmailAndPassword(email, password)
                     .addOnSuccessListener(authResult -> {
+                        com.google.firebase.auth.FirebaseUser user = authResult.getUser();
                         Toast.makeText(this, "Welcome back!", Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(this, MainActivity.class));
                         finish();

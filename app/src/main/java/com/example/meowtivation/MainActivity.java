@@ -9,6 +9,9 @@ import com.example.meowtivation.classes.Task;
 import com.example.meowtivation.classes.TaskManager;
 import com.example.meowtivation.classes.WorkoutManager;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 
@@ -19,6 +22,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.ViewGroup;
@@ -36,14 +40,18 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
 // for java
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -60,6 +68,7 @@ public class MainActivity extends AppCompatActivity {
 
 
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         instance = this;
@@ -70,7 +79,10 @@ public class MainActivity extends AppCompatActivity {
         FirebaseAuth auth = FirebaseAuth.getInstance();
         if (auth.getCurrentUser() != null) {
             currentUserId = auth.getCurrentUser().getUid();  // ← Firebase Auth's uid
+
         }
+        checkDailyPenalty(currentUserId);
+
 
         setupButtons();
 
@@ -88,6 +100,9 @@ public class MainActivity extends AppCompatActivity {
 
 
     }
+
+
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -164,13 +179,36 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
+    private void checkDailyPenalty(String userId) {
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        DatabaseReference dbRef = FirebaseDatabase.getInstance().getReference("users").child(userId);
+
+        dbRef.child("lastProcessedDate").get().addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                String lastDate = task.getResult().getValue(String.class);
+                if (lastDate == null || !lastDate.equals(today)) {
+
+                    // NOW pet loads first, then penalty applies
+                    ProductivityEngine.loadPet(pet, userId, () -> {
+                        ProductivityEngine.penalty(pet);
+                        pet.updatePet(); // save the penalized XP back to Firestore
+                    });
+
+                    System.out.println("the last process date works");
+                    dbRef.child("lastProcessedDate").setValue(today);
+                    Toast.makeText(this, "Daily update processed!", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
 
     private void loadAndShowDefault() {
         loadAndShow("Study");
     }
 
     private void loadpet(Pet pet){
-        ProductivityEngine.loadPet(pet, currentUserId);
+        ProductivityEngine.loadPet(pet, currentUserId, null);
+
     }
 
 
@@ -179,10 +217,8 @@ public class MainActivity extends AppCompatActivity {
         tvlvl.setText("Level " + pet.getLevel());
         TextView tvXP = findViewById(R.id.tvXP);
 
-        ProductivityEngine.updatePetFromTasks(pet);
 
         double xp = pet.getXp();
-
 
         int xpPerLevel = 200;
         ProgressBar progressBar = findViewById(R.id.pbCat);
@@ -195,6 +231,8 @@ public class MainActivity extends AppCompatActivity {
         if (pet.getpetId() != null && !pet.getpetId().trim().isEmpty()) {
             pet.updatePet();
         }
+
+
 
 
 
@@ -281,45 +319,35 @@ public class MainActivity extends AppCompatActivity {
         taskContainer.removeAllViews();
 
         TaskManager manager = null;
-        if ("Study".equals(category)) {
-            manager = studyManager;
-        } else if ("Personal".equals(category)){
-            manager = personalManager;
-        } else if ("Workout".equals(category)){
-            manager = workoutManager;
-        }
+        if ("Study".equals(category))         manager = studyManager;
+        else if ("Personal".equals(category)) manager = personalManager;
+        else if ("Workout".equals(category))  manager = workoutManager;
 
-        Map<String, Task> allTasks = new HashMap<>();
-        if (manager != null) {
-            allTasks = manager.getAllTask();
-        }
+        Map<String, Task> allTasks = manager != null ? manager.getAllTask() : new HashMap<>();
 
         Set<String> projectNames = projectsByCategory.get(category);
         if (projectNames == null) return;
 
-        List<String> completedProjects = new ArrayList<>();
+        List<String> incompleteProjects = new ArrayList<>();
+        List<String> completedProjects  = new ArrayList<>();
 
         for (String projectName : projectNames) {
-            int totalTasks = 0;
-            int completeTasks = 0;
-
+            int totalTasks = 0, completeTasks = 0;
             for (Task task : allTasks.values()) {
                 if (projectName.equalsIgnoreCase(task.getProjName())) {
                     totalTasks++;
-                    if (task.isComplete()) {
-                        completeTasks++;
-                    }
+                    if (task.isComplete()) completeTasks++;
                 }
             }
-
-            if (totalTasks > 0 && completeTasks < totalTasks) {
-                addProjectCard(projectName, category);
-            } else if (totalTasks > 0 && completeTasks == totalTasks) {
-                completedProjects.add(projectName);
-            }
+            if (totalTasks == 0) continue; // skip empty projects
+            if (completeTasks < totalTasks) incompleteProjects.add(projectName);
+            else completedProjects.add(projectName);
         }
 
-
+        // --- Incomplete section ---
+        for (String projectName : incompleteProjects) {
+            addProjectCard(projectName, category, allTasks); // pass allTasks!
+        }
 
 
     }
@@ -379,7 +407,7 @@ public class MainActivity extends AppCompatActivity {
 
             //input firebase here
             inputprojname = projectName ;
-            addProjectCard(projectName, category);
+            addProjectCard(projectName, category, new HashMap<>());
 
             showAddTaskDialog();
             dialog.dismiss();
@@ -463,7 +491,7 @@ public class MainActivity extends AppCompatActivity {
 
 
     //styling the card view of the project
-    private void addProjectCard(String projectName, String category) {
+    private void addProjectCard(String projectName, String category, Map<String, Task> allTasks) {
         LinearLayout taskContainer = findViewById(R.id.taskContainer);
 
         //card layout
@@ -512,19 +540,9 @@ public class MainActivity extends AppCompatActivity {
         tvName.setTypeface(Typeface.MONOSPACE);
         tvName.setTypeface(null, Typeface.BOLD);
 
-        TaskManager manager = null;
-        if ("Study".equals(category)) {
-            manager = studyManager;
-        } else if ("Personal".equals(category)) {
-            manager = personalManager;
-        } else if ("Workout".equals(category)) {
-            manager = workoutManager;
-        }
 
-        Map<String, Task> allTasks = new HashMap<>();
-        if (manager != null) {
-            allTasks = manager.getAllTask();
-        }
+
+
 
         int totalTasks = 0;
         int completeTasks = 0;

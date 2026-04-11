@@ -25,7 +25,6 @@ public abstract class TaskManager {
         db.collection("Task")
                 .whereEqualTo("cateName", category)
                 .whereEqualTo("userId", user)
-                .whereEqualTo("complete", false)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     TaskManager manager = createManagerForCategory(category);
@@ -85,33 +84,11 @@ public abstract class TaskManager {
 
 
     // Each subclass implements their own XP calculation
-    public abstract double calculateXP();
-    public static double totalXP;
+    public abstract double calculateXP(Task task);
 
-    // get their current completed xp across all managers
-    public static double getTotalXP() {
-        int baseXP = 10;
-        totalXP = MainActivity.personalManager.calculateXP() + MainActivity.workoutManager.calculateXP() + MainActivity.studyManager.calculateXP();
-        double earnedXP =  baseXP * totalXP;
 
-        return earnedXP;
-    }
 
-    public void removeCompletedFromMemory() {
-        Map<String, Task> allTasks = getAllTask();
-        List<String> tasksToRemove = new ArrayList<>();
 
-        for (Map.Entry<String, Task> entry : allTasks.entrySet()) {
-            if (entry.getValue().isComplete()) {
-                tasksToRemove.add(entry.getKey());
-            }
-        }
-
-        for (String taskId : tasksToRemove) {
-            tasks.remove(taskId);
-            System.out.println("Completed task removed from memory: " + taskId);
-        }
-    }
 
 
 
