@@ -180,26 +180,22 @@ public class MainActivity extends AppCompatActivity {
 
 
     private void checkDailyPenalty(String userId) {
-        // 1. Get Today's Date
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-
-        // 2. Reference the "shadow" user data in Realtime Database
         DatabaseReference dbRef = FirebaseDatabase.getInstance().getReference("users").child(userId);
 
         dbRef.child("lastProcessedDate").get().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
                 String lastDate = task.getResult().getValue(String.class);
-
-                // 3. Logic: If date is missing (null) or is from a previous day
                 if (lastDate == null || !lastDate.equals(today)) {
-                    // Execute penalty
-                    System.out.println("Here minus point");
-                    ProductivityEngine.loadPet(pet, userId);
-                    ProductivityEngine.penalty(pet);
 
-                    // 4. Update the date in DB so this doesn't run again until tomorrow
+                    // NOW pet loads first, then penalty applies
+                    ProductivityEngine.loadPet(pet, userId, () -> {
+                        ProductivityEngine.penalty(pet);
+                        pet.updatePet(); // save the penalized XP back to Firestore
+                    });
+
+                    System.out.println("the last process date works");
                     dbRef.child("lastProcessedDate").setValue(today);
-
                     Toast.makeText(this, "Daily update processed!", Toast.LENGTH_SHORT).show();
                 }
             }
@@ -211,7 +207,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadpet(Pet pet){
-        ProductivityEngine.loadPet(pet, currentUserId);
+        ProductivityEngine.loadPet(pet, currentUserId, null);
 
     }
 
@@ -220,7 +216,6 @@ public class MainActivity extends AppCompatActivity {
         TextView tvlvl = findViewById(R.id.tvlevel);
         tvlvl.setText("Level " + pet.getLevel());
         TextView tvXP = findViewById(R.id.tvXP);
-        ProductivityEngine.updatePetFromTasks(pet);
 
 
         double xp = pet.getXp();

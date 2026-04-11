@@ -9,17 +9,13 @@ import java.util.function.Consumer;
 public class StudyManager extends TaskManager {
 
     @Override
-    public double calculateXP() {
-        Map<String, Task> allTasks = getAllTask();
-        if (allTasks.isEmpty()) return 0;
+    public double calculateXP(Task task) {
+        if(task.isComplete()) {
+            double xpPerTask = 1.5 * 20;
+            return xpPerTask;
+        }
 
-
-        int completedTasks = (int) allTasks.values().stream()
-                .filter(Task::isComplete)
-                .count();
-
-        double xpPerTask = 2.0 * completedTasks;
-        return xpPerTask;
+        return 0.0;
 
     }
 

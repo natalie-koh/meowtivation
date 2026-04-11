@@ -10,17 +10,14 @@ public class WorkoutManager extends TaskManager {
     private static final int BASEXP = 10;
 
     @Override
-    public double calculateXP() {
-        Map<String, Task> allTasks = getAllTask();
-        if (allTasks.isEmpty()) return 0;
+    public double calculateXP(Task task) {
 
-        // Count tasks marked as complete (just now in this session)
-        int completedTasks = (int) allTasks.values().stream()
-                .filter(Task::isComplete)
-                .count();
+        if(task.isComplete()) {
+            double xpPerTask = 0.5 * 10;
+            return xpPerTask;
+        }
 
-        double xpPerTask = 1.0 * completedTasks;
-        return xpPerTask;
+        return 0.0;
     }
 
     public static void loadWorkoutTasks(Consumer<WorkoutManager> callback, String user) {

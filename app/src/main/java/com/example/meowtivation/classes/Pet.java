@@ -42,7 +42,9 @@ public class Pet {
     public void levelUp(){
         if (this.xp >= 200) {
             this.level += 1;
+            this.xp = this.xp-200;
         }
+        updatePet();
     }
 
     public void updateState(){
@@ -100,12 +102,12 @@ public class Pet {
 
     public void gainXP(double amount) {
         this.xp += amount;
-        updateState();
 
     }
 
     public void loseXP(double amount) {
         this.xp = Math.max(0, this.xp-amount);
+        System.out.println("the pet losexp works");
         updateState();
     }
 

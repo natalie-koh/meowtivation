@@ -23,6 +23,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
 import com.example.meowtivation.classes.PersonalManager;
+import com.example.meowtivation.classes.Pet;
+import com.example.meowtivation.classes.ProductivityEngine;
 import com.example.meowtivation.classes.StudyManager;
 import com.example.meowtivation.classes.Task;
 import com.example.meowtivation.classes.TaskManager;
@@ -44,6 +46,7 @@ public class ProjectActivity extends AppCompatActivity {
     private List<String> overdueTasks = new ArrayList<>();
     private List<String> ongoingTasks = new ArrayList<>();
     private List<String> completeTasks = new ArrayList<>();
+    public static Pet pet;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +56,7 @@ public class ProjectActivity extends AppCompatActivity {
         projectName = getIntent().getStringExtra("PROJECT_NAME");
         projectCategory = getIntent().getStringExtra("PROJECT_CATEGORY");
         user_id = getIntent().getStringExtra("USER_ID");
+
 
         TextView tvProjectTitle = findViewById(R.id.tvProjectTitle);
         tvProjectTitle.setText(projectName != null ? projectName : "Project");
@@ -66,6 +70,8 @@ public class ProjectActivity extends AppCompatActivity {
 
         // Load real tasks for this project
         loadTasksForProject();
+        pet = new Pet();
+        ProductivityEngine.loadPet(pet, user_id,null);
     }
 
     @Override
@@ -148,7 +154,7 @@ public class ProjectActivity extends AppCompatActivity {
                     .findFirst()
                     .ifPresent(t -> {
                         t.setComplete(true);
-                        t.editTask(); // ✅ save to Firebase
+                        t.editTask();
                     });
         }
 
@@ -253,6 +259,29 @@ public class ProjectActivity extends AppCompatActivity {
                 if (isChecked[0]) {
                     checkboxImage.setImageResource(R.drawable.ic_checked);
                     moveTaskToComplete(taskName, taskRow, status, dueDate);
+
+                    // 1. Get the right manager
+                    TaskManager manager = getManagerByCategory(projectCategory);
+
+                    if (manager != null) {
+                        // 2. Find the matching Task object
+                        manager.getAllTask().values().stream()
+                                .filter(t -> taskName.equals(t.getTitle()) && projectName.equals(t.getProjName()))
+                                .findFirst()
+                                .ifPresent(t -> {
+                                    // 3. Calculate XP from the task, then award it to pet
+                                    double xp = manager.calculateXP(t); // ← use TaskManager's logic
+                                    if (pet != null) {
+                                        pet.gainXP(xp);
+                                        pet.levelUp();
+                                        pet.updatePet();
+                                    }               // ← pass the calculated amount
+                                    System.out.println("Pet gained: " + xp );
+
+                                });
+                    }
+
+
                 } else {
                     checkboxImage.setImageResource(R.drawable.ic_unchecked);
                 }

@@ -9,21 +9,15 @@ import java.util.function.Consumer;
 public class PersonalManager extends TaskManager {
 
     @Override
-    public double calculateXP() {
+    public double calculateXP(Task task) {
 
 
-        Map<String, Task> allTasks = getAllTask();
-        if (allTasks.isEmpty()) return 0;
+        if(task.isComplete()) {
+            double xpPerTask = 1.0 * 20;
+            return xpPerTask;
+        }
 
-        int completedTasks = (int) allTasks.values().stream()
-                .filter(Task::isComplete)
-                .count();
-
-        //10/2
-
-        double xpPerTask = 1.5 * completedTasks;
-
-        return xpPerTask;
+        return 0.0;
 
 
     }
