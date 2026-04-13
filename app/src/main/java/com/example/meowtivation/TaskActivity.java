@@ -123,10 +123,15 @@ public class TaskActivity extends AppCompatActivity {
         for (Task t : taskList) {
             if (section.equals("Ongoing")) {
                 addOngoingTaskRow(t, manager);
-            } else {
+            }else if(section.equals("Overdue")){
+                addOverdueTaskRow(t, manager);
+            }
+            else {
                 addLockedTaskRow(t);
             }
         }
+
+
     }
 
     private String getTaskStatus(Task t) {
@@ -142,6 +147,115 @@ public class TaskActivity extends AppCompatActivity {
             case "workout":  return workoutManager;
             default:         return null;
         }
+    }
+    // ─── OVERDUE row — checkbox + change title─────────────
+
+    private void addOverdueTaskRow(Task task, TaskManager manager) {
+        // Outer swipeable wrapper (needed so we can remove the whole row on swipe)
+        LinearLayout taskRow = new LinearLayout(this);
+        taskRow.setOrientation(LinearLayout.HORIZONTAL);
+        taskRow.setGravity(Gravity.CENTER_VERTICAL);
+        taskRow.setTag(task.getTaskId()); // tag with taskId for swipe lookup
+
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        rowParams.setMargins(0, 0, 0, 12);
+        taskRow.setLayoutParams(rowParams);
+
+        // Checkbox
+        ImageView checkboxImage = new ImageView(this);
+        checkboxImage.setImageResource(R.drawable.ic_unchecked);
+        checkboxImage.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int sizePx = (int) (30 * getResources().getDisplayMetrics().density);
+        LinearLayout.LayoutParams cbParams = new LinearLayout.LayoutParams(sizePx, sizePx);
+        cbParams.setMargins(10, 0, 40, 0);
+        checkboxImage.setLayoutParams(cbParams);
+
+        boolean[] isChecked = {false};
+
+        checkboxImage.setOnClickListener(v -> {
+            isChecked[0] = !isChecked[0];
+            if (isChecked[0]) {
+                checkboxImage.setImageResource(R.drawable.ic_checked);
+
+                TaskManager m = getManagerByCategory(projectCategory);
+                if (m != null) {
+                    m.getAllTask().values().stream()
+                            .filter(t -> task.getTitle().equals(t.getTitle()) && projectName.equals(t.getProjName()))
+                            .findFirst()
+                            .ifPresent(t -> {
+                                t.setComplete(true);
+                                t.editTask();
+
+                                double xp = m.calculateXP(t);
+                                if (pet != null) {
+                                    pet.gainXP(xp);
+                                    pet.levelUp();
+                                    pet.updatePet();
+                                }
+                            });
+                }
+
+                // Move visually — remove from ongoing and reload
+                taskContainer.removeView(taskRow);
+                Toast.makeText(this, task.getTitle() + " completed!", Toast.LENGTH_SHORT).show();
+
+            } else {
+                checkboxImage.setImageResource(R.drawable.ic_unchecked);
+            }
+        });
+
+        // Editable task title
+        EditText tvTask = new EditText(this);
+        tvTask.setText(task.getTitle());
+        tvTask.setBackground(null);
+        tvTask.setTextColor(Color.parseColor("#228CF6"));
+        tvTask.setTextSize(20f);
+        tvTask.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvTask.setSingleLine(true);
+        tvTask.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        tvTask.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+
+        tvTask.setOnEditorActionListener((v, actionId, event) -> {
+            String newTitle = tvTask.getText().toString().trim();
+            if (!newTitle.isEmpty()) {
+                TaskManager m = getManagerByCategory(projectCategory);
+                if (m != null) {
+                    m.getAllTask().values().stream()
+                            .filter(t -> task.getTitle().equals(t.getTitle()) && projectName.equals(t.getProjName()))
+                            .findFirst()
+                            .ifPresent(t -> {
+                                t.setTitle(newTitle);
+                                t.editTask();
+                                Toast.makeText(this, "Title updated!", Toast.LENGTH_SHORT).show();
+                                tvTask.clearFocus();
+                            });
+                }
+            }
+            return false;
+        });
+
+        // Due date
+        TextView tvDueDate = new TextView(this);
+        tvDueDate.setText(task.getDueDateVal());
+        tvDueDate.setTextColor(Color.parseColor("#228CF6"));
+        tvDueDate.setTextSize(17f);
+        tvDueDate.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvDueDate.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+        ));
+        tvDueDate.setGravity(Gravity.END);
+
+        taskRow.addView(checkboxImage);
+        taskRow.addView(tvTask);
+        taskRow.addView(tvDueDate);
+
+        taskContainer.addView(taskRow);
     }
 
     // ─── ONGOING row — checkbox + editable title + swipe-to-delete ─────────────
@@ -324,4 +438,6 @@ public class TaskActivity extends AppCompatActivity {
 
         taskContainer.addView(taskRow);
     }
+
+
 }
