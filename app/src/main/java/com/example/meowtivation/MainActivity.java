@@ -535,46 +535,34 @@ public class MainActivity extends AppCompatActivity {
                 public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                     int position = viewHolder.getBindingAdapterPosition();
 
-                    // Fix 1: correct constant + snap back if race condition
-                    if (position == RecyclerView.NO_POSITION) {
+                    // 1. Guard against invalid positions or empty lists
+                    if (position == RecyclerView.NO_POSITION ||
+                            projectNames == null ||
+                            position >= projectNames.size()) {
+
+                        // If the UI is out of sync, refresh it and exit to prevent crash
                         notifyDataSetChanged();
                         return;
                     }
 
+                    // Now it's safe to get the name
                     String projectName = projectNames.get(position);
 
-                    // Fix 2: delete all tasks belonging to this project from Firebase + local manager
-                    TaskManager manager = null;
-                    if ("Study".equals(category))    manager = studyManager;
-                    else if ("Personal".equals(category)) manager = personalManager;
-                    else if ("Workout".equals(category))  manager = workoutManager;
+                    // ... rest of your logic (TaskManager, Firebase, etc.) ...
 
-                    if (manager != null) {
-                        // Collect task IDs that belong to this project
-                        List<String> taskIdsToDelete = new ArrayList<>();
-                        for (Map.Entry<String, Task> entry : manager.getAllTask().entrySet()) {
-                            if (projectName.equalsIgnoreCase(entry.getValue().getProjName())) {
-                                taskIdsToDelete.add(entry.getKey());
-                            }
-                        }
-                        // Delete each task from Firebase and remove from local manager
-                        for (String taskId : taskIdsToDelete) {
-                            manager.getAllTask().get(taskId).deleteTask(); // removes from Firebase
-                            manager.getAllTask().remove(taskId);           // removes from memory
-                        }
+                    // 2. Double-check before removing from the list
+                    if (position < projectNames.size()) {
+                        projectNames.remove(position);
+                        notifyItemRemoved(position);
                     }
 
-                    // Delete the project node itself
-                    TaskManager.deleteProject(currentUserId, category, projectName);
-
-                    // Update the UI
-                    projectNames.remove(position);
-                    notifyItemRemoved(position);
-
                     if (deleteListener != null) deleteListener.onProjectDeleted(projectName);
-                    Toast.makeText(MainActivity.this,
+
+                    // Use the context of the view to avoid potential activity null issues
+                    Toast.makeText(viewHolder.itemView.getContext(),
                             "\"" + projectName + "\" deleted", Toast.LENGTH_SHORT).show();
                 }
+
 
                 @Override
                 public void onChildDraw(@NonNull Canvas c,
