@@ -6,4 +6,5 @@
         android:endColor="#A5D2FF"
         android:angle="45"
         android:type="linear" />
+    <corners android:radius="24dp" />
 </shape>

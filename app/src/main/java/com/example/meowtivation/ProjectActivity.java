@@ -4,7 +4,9 @@ import static com.example.meowtivation.MainActivity.personalManager;
 import static com.example.meowtivation.MainActivity.studyManager;
 import static com.example.meowtivation.MainActivity.workoutManager;
 
+import android.app.DatePickerDialog;
 import android.app.Dialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
@@ -32,6 +34,7 @@ import com.example.meowtivation.classes.WorkoutManager;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 public class ProjectActivity extends AppCompatActivity {
@@ -72,6 +75,8 @@ public class ProjectActivity extends AppCompatActivity {
         loadTasksForProject();
         pet = new Pet();
         ProductivityEngine.loadPet(pet, user_id,null);
+        ImageButton btnAdd = findViewById(R.id.btnAdd);
+        btnAdd.setOnClickListener(v -> showAddTaskDialog());
     }
 
     @Override
@@ -102,6 +107,22 @@ public class ProjectActivity extends AppCompatActivity {
                 }, user_id);
                 break;
         }
+        AppCompatButton btnMoreOngoing = findViewById(R.id.btnMoreOngoing);
+        AppCompatButton btnMoreOverdue = findViewById(R.id.btnMoreOverdue);
+        AppCompatButton btnMoreComplete = findViewById(R.id.btnMoreComplete);
+
+        btnMoreOngoing.setOnClickListener(v -> openFullTaskList("Ongoing"));
+        btnMoreOverdue.setOnClickListener(v -> openFullTaskList("Overdue"));
+        btnMoreComplete.setOnClickListener(v -> openFullTaskList("Complete"));
+    }
+
+    private void openFullTaskList(String section) {
+        Intent intent = new Intent(this, TaskActivity.class);
+        intent.putExtra("PROJECT_NAME", projectName);
+        intent.putExtra("PROJECT_CATEGORY", projectCategory);
+        intent.putExtra("USER_ID", user_id);
+        intent.putExtra("SECTION", section);
+        startActivity(intent);
     }
 
     private void populateTaskViews(TaskManager manager) {
@@ -112,14 +133,33 @@ public class ProjectActivity extends AppCompatActivity {
         ongoingTasks.clear();
         completeTasks.clear();
 
+        int limit = 2;
+        int overdueCount = 0;
+        int ongoingCount = 0;
+        int completeCount = 0;
+
         for (Task t : manager.getAllTask().values()) {
             String tProj = (t.getProjName() != null) ? t.getProjName().trim() : "";
             String currentProj = (projectName != null) ? projectName.trim() : "";
             String tUserId = (t.getUserId() != null) ? t.getUserId().trim() : "";
 
             if (currentProj.equalsIgnoreCase(tProj) && user_id.equals(tUserId)) {
-                addTaskToSection(t.getTitle(), getTaskStatus(t), t.getDueDateVal());
+                String status = getTaskStatus(t);
+
+                if (status.equals("Overdue") && overdueCount < limit) {
+                    addTaskToSection(t.getTitle(), status, t.getDueDateVal());
+                    overdueCount++;
+                } else if (status.equals("Ongoing") && ongoingCount < limit) {
+                    addTaskToSection(t.getTitle(), status, t.getDueDateVal());
+                    ongoingCount++;
+                } else if (status.equals("Complete") && completeCount < limit) {
+                    addTaskToSection(t.getTitle(), status, t.getDueDateVal());
+                    completeCount++;
+                }
             }
+
+            // Early exit once all sections are full
+            if (overdueCount >= limit && ongoingCount >= limit && completeCount >= limit) break;
         }
     }
 
@@ -193,7 +233,7 @@ public class ProjectActivity extends AppCompatActivity {
             tvTask.setText(taskName);
             tvTask.setBackground(null);
             tvTask.setTextColor(Color.parseColor("#228CF6"));
-            tvTask.setTextSize(20f);
+            tvTask.setTextSize(17f);
             tvTask.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
             tvTask.setLayoutParams(new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -274,7 +314,9 @@ public class ProjectActivity extends AppCompatActivity {
                                     if (pet != null) {
                                         pet.gainXP(xp);
                                         pet.levelUp();
+                                        pet.updateState();
                                         pet.updatePet();
+
                                     }               // ← pass the calculated amount
                                     System.out.println("Pet gained: " + xp );
 
@@ -317,6 +359,75 @@ public class ProjectActivity extends AppCompatActivity {
             }
         }
 
+        // add task button
+        private void showAddTaskDialog() {
+            Dialog dialog = new Dialog(this);
+            dialog.setContentView(R.layout.add_task);
+
+            if (dialog.getWindow() != null) {
+                // Transparent window so your `proj_border` image shows as the popup
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+
+                // Optional: width ~85% of screen
+                dialog.getWindow().setLayout(
+                        (int) (getResources().getDisplayMetrics().widthPixels * 0.85),
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+            }
+
+            EditText etTaskName = dialog.findViewById(R.id.etTaskName);
+            EditText etTaskDueDate = dialog.findViewById(R.id.etTaskDueDate);
+            AppCompatButton btnSubmit = dialog.findViewById(R.id.btnSubmitTask);
+
+            etTaskDueDate.setOnClickListener(v -> {
+                Calendar calendar = Calendar.getInstance();
+                DatePickerDialog datePickerDialog = new DatePickerDialog(
+                        this,
+                        (view, year, month, dayOfMonth) -> {
+                            String date = String.format("%02d/%02d/%04d",dayOfMonth, month+1, year);
+                            etTaskDueDate.setText(date);
+                        },
+                        calendar.get(Calendar.YEAR),
+                        calendar.get(Calendar.MONTH),
+                        calendar.get(Calendar.DAY_OF_MONTH)
+                );
+                datePickerDialog.show();
+
+            });
+
+            btnSubmit.setOnClickListener(v -> {
+                String TaskName = etTaskName.getText().toString().trim();
+                String TaskdueDate = etTaskDueDate.getText().toString().trim();
+
+                if (TaskName.isEmpty()) {
+                    etTaskName.setError("Please enter a task name");
+                    return;
+                }
+                if (TaskdueDate.isEmpty()) {
+                    etTaskDueDate.setError("Please enter a due date");
+                    return;
+                }
+
+                // Create BRAND‑NEW task every time
+                Task newTask = new Task();
+                newTask.setTitle(TaskName);
+                newTask.setUserId(user_id);
+                newTask.setProjName(projectName);   // must be set
+                newTask.setCateName(projectCategory);      // must be set
+                newTask.setDueDate(TaskdueDate);
+                newTask.setComplete(false);
+
+
+                newTask.createTask();  // ← this to send to firebase
+                dialog.dismiss();
+                addTaskToSection(TaskName,"false", TaskdueDate);
+
+
+            });
+
+            dialog.show();
+
+        }
 
 }
 

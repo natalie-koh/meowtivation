@@ -20,11 +20,14 @@ import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
@@ -38,6 +41,11 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.RecyclerView;
+import android.graphics.drawable.ColorDrawable;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 // for java
 import java.text.SimpleDateFormat;
@@ -65,6 +73,7 @@ public class MainActivity extends AppCompatActivity {
     public static MainActivity instance;
     private Pet pet;
     private ImageView petImageView;
+    private ProjectAdapter projectAdapter;
 
 
 
@@ -90,6 +99,14 @@ public class MainActivity extends AppCompatActivity {
         Button btnlogout = findViewById(R.id.btnLogout);
         btnlogout.setOnClickListener(v -> {
             startActivity(new Intent(this, WelcomeActivity.class));
+        });
+
+        Button btnCalendar = findViewById(R.id.btnCalendar);
+        btnCalendar.setOnClickListener(v -> {
+            Intent intent = new Intent(this, CalendarActivity.class);
+            intent.putExtra("USER_ID", currentUserId);
+            startActivity(intent);
+
         });
 
 
@@ -207,7 +224,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadpet(Pet pet){
-        ProductivityEngine.loadPet(pet, currentUserId, null);
+        ProductivityEngine.loadPet(pet, currentUserId, () -> {
+            runOnUiThread(() -> updatePetUI(pet)); // ← only called once Firebase responds
+        });
 
     }
 
@@ -315,23 +334,21 @@ public class MainActivity extends AppCompatActivity {
 
 
     private void showProjects(String category) {
-        LinearLayout taskContainer = findViewById(R.id.taskContainer);
-        taskContainer.removeAllViews();
+        RecyclerView taskContainer = findViewById(R.id.taskContainer);
 
         TaskManager manager = null;
-        if ("Study".equals(category))         manager = studyManager;
+        if ("Study".equals(category)) manager = studyManager;
         else if ("Personal".equals(category)) manager = personalManager;
-        else if ("Workout".equals(category))  manager = workoutManager;
+        else if ("Workout".equals(category)) manager = workoutManager;
 
         Map<String, Task> allTasks = manager != null ? manager.getAllTask() : new HashMap<>();
 
-        Set<String> projectNames = projectsByCategory.get(category);
-        if (projectNames == null) return;
-
+        Set<String> projectNamesSet = projectsByCategory.get(category);
+        if (projectNamesSet == null) {
+            taskContainer.setAdapter(null);
+        }
         List<String> incompleteProjects = new ArrayList<>();
-        List<String> completedProjects  = new ArrayList<>();
-
-        for (String projectName : projectNames) {
+        for (String projectName : projectNamesSet) {
             int totalTasks = 0, completeTasks = 0;
             for (Task task : allTasks.values()) {
                 if (projectName.equalsIgnoreCase(task.getProjName())) {
@@ -339,17 +356,23 @@ public class MainActivity extends AppCompatActivity {
                     if (task.isComplete()) completeTasks++;
                 }
             }
-            if (totalTasks == 0) continue; // skip empty projects
+            if (totalTasks == 0) continue;
             if (completeTasks < totalTasks) incompleteProjects.add(projectName);
-            else completedProjects.add(projectName);
+            // completed projects are omitted — add to a second list here if you want them shown
         }
 
-        // --- Incomplete section ---
-        for (String projectName : incompleteProjects) {
-            addProjectCard(projectName, category, allTasks); // pass allTasks!
-        }
+        projectAdapter = new ProjectAdapter(incompleteProjects, allTasks, category);
 
+        // When a swipe-delete fires, keep the button counts in sync
+        projectAdapter.setOnProjectDeletedListener(deletedProject -> {
+            Set<String> set = projectsByCategory.get(category);
+            if (set != null) set.remove(deletedProject);
+            updateButtonLabels();
+        });
 
+        taskContainer.setLayoutManager(new LinearLayoutManager(this));
+        taskContainer.setAdapter(projectAdapter);
+        projectAdapter.attachSwipeToDelete(taskContainer);
     }
 
     //update num in button
@@ -378,24 +401,19 @@ public class MainActivity extends AppCompatActivity {
 
     // show add project pop up
     public String inputprojname;
+
     private void showAddProjectDialog() {
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.add_project);
         if (dialog.getWindow() != null) {
-            // Transparent window so your `proj_border` image shows as the popup
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-
-            // Optional: width ~85% of screen || responsive
             dialog.getWindow().setLayout(
                     (int) (getResources().getDisplayMetrics().widthPixels * 0.85),
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
         EditText etProjectName = dialog.findViewById(R.id.etProjectName);
         AppCompatButton btnSubmit = dialog.findViewById(R.id.btnSubmit);
-
-
 
         btnSubmit.setOnClickListener(v -> {
             String projectName = etProjectName.getText().toString().trim();
@@ -403,12 +421,7 @@ public class MainActivity extends AppCompatActivity {
                 etProjectName.setError("Please enter a project name");
                 return;
             }
-
-
-            //input firebase here
-            inputprojname = projectName ;
-            addProjectCard(projectName, category, new HashMap<>());
-
+            inputprojname = projectName;
             showAddTaskDialog();
             dialog.dismiss();
         });
@@ -416,187 +429,244 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
-
     private void showAddTaskDialog() {
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.add_task);
-
         if (dialog.getWindow() != null) {
-            // Transparent window so your `proj_border` image shows as the popup
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-
-            // Optional: width ~85% of screen
             dialog.getWindow().setLayout(
                     (int) (getResources().getDisplayMetrics().widthPixels * 0.85),
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
-        EditText etTaskName = dialog.findViewById(R.id.etTaskName);
+        EditText etTaskName    = dialog.findViewById(R.id.etTaskName);
         EditText etTaskDueDate = dialog.findViewById(R.id.etTaskDueDate);
         AppCompatButton btnSubmit = dialog.findViewById(R.id.btnSubmitTask);
 
         etTaskDueDate.setOnClickListener(v -> {
             Calendar calendar = Calendar.getInstance();
-            DatePickerDialog datePickerDialog = new DatePickerDialog(
-                    this,
+            new DatePickerDialog(this,
                     (view, year, month, dayOfMonth) -> {
-                        String date = String.format("%02d/%02d/%04d",dayOfMonth, month+1, year);
-                        etTaskDueDate.setText(date);
+                        etTaskDueDate.setText(String.format("%02d/%02d/%04d", dayOfMonth, month + 1, year));
                     },
                     calendar.get(Calendar.YEAR),
                     calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH)
-            );
-            datePickerDialog.show();
-
+                    calendar.get(Calendar.DAY_OF_MONTH)).show();
         });
 
         btnSubmit.setOnClickListener(v -> {
-            String TaskName = etTaskName.getText().toString().trim();
-            String TaskdueDate = etTaskDueDate.getText().toString().trim();
+            String taskName    = etTaskName.getText().toString().trim();
+            String taskDueDate = etTaskDueDate.getText().toString().trim();
 
-            if (TaskName.isEmpty()) {
-                etTaskName.setError("Please enter a task name");
-                return;
-            }
-            if (TaskdueDate.isEmpty()) {
-                etTaskDueDate.setError("Please enter a due date");
-                return;
-            }
+            if (taskName.isEmpty())    { etTaskName.setError("Please enter a task name");    return; }
+            if (taskDueDate.isEmpty()) { etTaskDueDate.setError("Please enter a due date");  return; }
 
-            // Create BRAND‑NEW task every time
             Task newTask = new Task();
-            newTask.setTitle(TaskName);
+            newTask.setTitle(taskName);
             newTask.setUserId(currentUserId);
-            newTask.setProjName(inputprojname);   // must be set
-            newTask.setCateName(category);      // must be set
-            newTask.setDueDate(TaskdueDate);
+            newTask.setProjName(inputprojname);
+            newTask.setCateName(category);
+            newTask.setDueDate(taskDueDate);
             newTask.setComplete(false);
 
-
-            newTask.createTask();  // ← this to send to firebase
+            newTask.createTask();
             dialog.dismiss();
             loadAndShow(category);
-            updatePetUI(pet);
-
         });
 
         dialog.show();
     }
 
 
+    // =========================================================================
+    // Inner class: ProjectAdapter  (replaces the separate ProjectAdapter.java)
+    // =========================================================================
+    interface OnProjectDeletedListener {
+        void onProjectDeleted(String projectName);
+    }
+
+    private class ProjectAdapter extends RecyclerView.Adapter<ProjectAdapter.ProjectViewHolder> {
 
 
 
+        private final List<String>       projectNames;
+        private final Map<String, Task>  allTasks;
+        private final String             category;
+        private OnProjectDeletedListener deleteListener;
 
-    //styling the card view of the project
-    private void addProjectCard(String projectName, String category, Map<String, Task> allTasks) {
-        LinearLayout taskContainer = findViewById(R.id.taskContainer);
-
-        //card layout
-        LinearLayout newCard = new LinearLayout(this);
-        newCard.setOrientation(LinearLayout.VERTICAL);
-        newCard.setBackgroundResource(R.drawable.proj_border);
-
-        newCard.setPadding(32, 32, 32, 32);
-
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        cardParams.setMargins(0, 0, 0, 24);
-        newCard.setLayoutParams(cardParams);
-
-        // Project title and due date Layout
-        LinearLayout words = new LinearLayout(this);
-        words.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams container1 = new LinearLayout.LayoutParams(
-                0,LinearLayout.LayoutParams.WRAP_CONTENT,1
-        );
-        container1.setMargins(0,14,0,3);
-        words.setLayoutParams(container1);
-
-        // image and container 1 layout
-        LinearLayout imagelayout = new LinearLayout(this);
-        imagelayout.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams container2 = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        imagelayout.setLayoutParams(container2);
-
-
-        ImageView imageView = new ImageView(this);
-        imageView.setImageResource(R.drawable.bubble4);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(220, 200);
-        imageView.setLayoutParams(params);
-        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-
-
-        TextView tvName = new TextView(this);
-        tvName.setText(projectName);
-        tvName.setTextColor(Color.WHITE);
-        tvName.setTextSize(30);
-        tvName.setTypeface(Typeface.MONOSPACE);
-        tvName.setTypeface(null, Typeface.BOLD);
-
-
-
-
-
-        int totalTasks = 0;
-        int completeTasks = 0;
-
-
-        for (Task task : allTasks.values()) {
-            if (projectName.equalsIgnoreCase(task.getProjName())) {
-                totalTasks++;
-                if (task.isComplete()) {
-                    completeTasks++;
-                }
-            }
-
+        ProjectAdapter(List<String> projectNames, Map<String, Task> allTasks, String category) {
+            this.projectNames = projectNames;
+            this.allTasks     = allTasks;
+            this.category     = category;
         }
 
-        int progressPercent = totalTasks > 0 ? (completeTasks * 100 / totalTasks) : 0;
+        void setOnProjectDeletedListener(OnProjectDeletedListener l) { this.deleteListener = l; }
 
-        ProgressBar progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progressBar.setBackground(getResources().getDrawable(R.drawable.progress_bar_style, null));
-        progressBar.setProgressDrawable(getResources().getDrawable(R.drawable.progress_fill, null));
-        progressBar.setMax(100);
-        progressBar.setProgress(progressPercent);
+        // ── Swipe-to-delete ──────────────────────────────────────────────────
 
-        LinearLayout.LayoutParams pbParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 50
-        );
-        pbParams.setMargins(0, 10, 0, 16);
-        progressBar.setLayoutParams(pbParams);
+        void attachSwipeToDelete(RecyclerView rv) {
+            ColorDrawable background = new ColorDrawable(Color.parseColor("#E53935"));
 
+            Paint textPaint = new Paint();
+            textPaint.setColor(Color.WHITE);
+            textPaint.setTextSize(48f);
+            textPaint.setAntiAlias(true);
+            textPaint.setTypeface(Typeface.DEFAULT_BOLD);
 
-        words.addView(tvName);
-        imagelayout.addView(imageView);
-        imagelayout.addView(words);
-        newCard.addView(imagelayout);
-        newCard.addView(progressBar);
+            new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
 
-        // make it work like a button
-        newCard.setClickable(true);
-        newCard.setFocusable(true);
-        newCard.setBackgroundResource(R.drawable.proj_border);
+                @Override
+                public boolean onMove(@NonNull RecyclerView r,
+                                      @NonNull RecyclerView.ViewHolder v,
+                                      @NonNull RecyclerView.ViewHolder t) { return false; }
 
-        taskContainer.addView(newCard);
+                @Override
+                public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                    int position = viewHolder.getBindingAdapterPosition();
+                    if (position == RecyclerView.NO_ID) return;
 
-        Toast.makeText(this, projectName + " added!", Toast.LENGTH_SHORT).show();
+                    String projectName = projectNames.get(position);
+                    TaskManager.deleteProject(currentUserId, category, projectName);
 
-        newCard.setOnClickListener(v -> {
-            Toast.makeText(this, "Clicked " + projectName, Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(this, ProjectActivity.class);
-            intent.putExtra("PROJECT_NAME", projectName);
-            intent.putExtra("PROJECT_CATEGORY", category);
-            intent.putExtra("USER_ID", currentUserId);
-            startActivity(intent);
-        });
+                    projectNames.remove(position);
+                    notifyItemRemoved(position);
 
+                    if (deleteListener != null) deleteListener.onProjectDeleted(projectName);
+                    Toast.makeText(MainActivity.this,
+                            "\"" + projectName + "\" deleted", Toast.LENGTH_SHORT).show();
+                }
 
+                @Override
+                public void onChildDraw(@NonNull Canvas c,
+                                        @NonNull RecyclerView recyclerView,
+                                        @NonNull RecyclerView.ViewHolder viewHolder,
+                                        float dX, float dY,
+                                        int actionState, boolean isCurrentlyActive) {
+                    View item = viewHolder.itemView;
+                    if (dX < 0) {
+                        background.setBounds(
+                                item.getRight() + (int) dX, item.getTop(),
+                                item.getRight(), item.getBottom());
+                        background.draw(c);
+
+                        float textY = item.getTop() + (item.getBottom() - item.getTop()) / 2f + 18f;
+                        c.drawText("Delete", item.getRight() - 200f, textY, textPaint);
+                    }
+                    super.onChildDraw(c, recyclerView, viewHolder,
+                            dX, dY, actionState, isCurrentlyActive);
+                }
+            }).attachToRecyclerView(rv);
+        }
+
+        // ── RecyclerView boilerplate ──────────────────────────────────────────
+
+        @NonNull
+        @Override
+        public ProjectViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new ProjectViewHolder(buildCardView());
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ProjectViewHolder holder, int position) {
+            holder.bind(projectNames.get(position));
+        }
+
+        @Override
+        public int getItemCount() { return projectNames.size(); }
+
+        // ── ViewHolder ────────────────────────────────────────────────────────
+
+        class ProjectViewHolder extends RecyclerView.ViewHolder {
+            ProjectViewHolder(@NonNull View itemView) { super(itemView); }
+
+            void bind(String projectName) {
+                LinearLayout card = (LinearLayout) itemView;
+                card.removeAllViews();
+
+                // Count tasks for progress bar
+                int totalTasks = 0, completeTasks = 0;
+                for (Task task : allTasks.values()) {
+                    if (projectName.equalsIgnoreCase(task.getProjName())) {
+                        totalTasks++;
+                        if (task.isComplete()) completeTasks++;
+                    }
+                }
+                int progressPercent = totalTasks > 0 ? (completeTasks * 100 / totalTasks) : 0;
+
+                // Image + title row
+                LinearLayout imagelayout = new LinearLayout(MainActivity.this);
+                imagelayout.setOrientation(LinearLayout.HORIZONTAL);
+                imagelayout.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+
+                ImageView imageView = new ImageView(MainActivity.this);
+                imageView.setImageResource(R.drawable.cat_task);
+                LinearLayout.LayoutParams imgParams = new LinearLayout.LayoutParams(180, 160);
+                imageView.setLayoutParams(imgParams);
+                imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+                LinearLayout words = new LinearLayout(MainActivity.this);
+                words.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams wordsParams = new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+                wordsParams.setMargins(0, 20, 0, 30);
+                words.setLayoutParams(wordsParams);
+                words.setGravity(android.view.Gravity.BOTTOM);
+
+                TextView tvName = new TextView(MainActivity.this);
+                tvName.setText(projectName);
+                tvName.setTextColor(Color.WHITE);
+                tvName.setTextSize(26);
+                tvName.setTypeface(null, Typeface.BOLD);
+                words.addView(tvName);
+
+                imagelayout.addView(imageView);
+                imagelayout.addView(words);
+
+                // Progress bar
+                ProgressBar progressBar = new ProgressBar(
+                        MainActivity.this, null, android.R.attr.progressBarStyleHorizontal);
+                progressBar.setBackground(
+                        getResources().getDrawable(R.drawable.progress_bar_style, null));
+                progressBar.setProgressDrawable(
+                        getResources().getDrawable(R.drawable.progress_fill, null));
+                progressBar.setMax(100);
+                progressBar.setProgress(progressPercent);
+                LinearLayout.LayoutParams pbParams = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, 50);
+                pbParams.setMargins(0, 10, 0, 16);
+                progressBar.setLayoutParams(pbParams);
+
+                card.addView(imagelayout);
+                card.addView(progressBar);
+
+                // Click → open ProjectActivity
+                card.setOnClickListener(v -> {
+                    Intent intent = new Intent(MainActivity.this, ProjectActivity.class);
+                    intent.putExtra("PROJECT_NAME",     projectName);
+                    intent.putExtra("PROJECT_CATEGORY", category);
+                    intent.putExtra("USER_ID",          currentUserId);
+                    startActivity(intent);
+                });
+            }
+        }
+
+        // ── Card view factory (mirrors your original addProjectCard style) ────
+
+        private LinearLayout buildCardView() {
+            LinearLayout card = new LinearLayout(MainActivity.this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setBackgroundResource(R.drawable.proj_border);
+            card.setPadding(32, 32, 32, 32);
+            card.setClickable(true);
+            card.setFocusable(true);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.setMargins(0, 0, 0, 24);
+            card.setLayoutParams(params);
+            return card;
+        }
     }
 }
