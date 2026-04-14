@@ -53,7 +53,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.firebase.database)
 
-    // ✅ Local Unit Tests (src/test/) — JUnit 5
+    // Local Unit Tests (src/test/) — JUnit 5
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.0")
     testImplementation("org.junit.jupiter:junit-jupiter-params:5.10.0")
     testImplementation(libs.testng)
@@ -61,9 +61,12 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.0") // ← this was missing!
 
-    // ✅ Instrumented Tests (src/androidTest/) — JUnit 4 (simpler for Android)
+    // Instrumented Tests (src/androidTest/) — JUnit 4 (simpler for Android)
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test:runner:1.5.2")
     androidTestImplementation("androidx.test:rules:1.5.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+
+    //calendar
+    implementation("com.github.prolificinteractive:material-calendarview:2.0.1")
 }

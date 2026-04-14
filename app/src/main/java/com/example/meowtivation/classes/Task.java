@@ -2,7 +2,10 @@ package com.example.meowtivation.classes;
 
 import android.os.Build;
 
+import androidx.annotation.RequiresApi;
+
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import com.example.meowtivation.MainActivity;
@@ -57,6 +60,7 @@ public class Task {
 
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.O)
     public void createTask() {
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -66,7 +70,7 @@ public class Task {
         tasksRef.get().addOnSuccessListener(snapshot -> {
             int nextNumber = snapshot.size()+ 1; // e.g., if 5 exist, this is 6
             String idString = String.valueOf(nextNumber);
-            this.taskId = idString;
+            this.taskId = idString+"_"+ LocalDateTime.now();
 
             // 3. Save with a safe, random Firebase ID
             tasksRef.document(idString).set(this)

@@ -26,9 +26,9 @@
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnBack"
                 android:layout_width="100dp"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:background="@drawable/input_border"
-                android:text="&lt; Back"
+                android:text="Back"
                 android:textColor="#54A8FF"
                 android:textStyle="bold" />
 
@@ -49,13 +49,14 @@
             app:cardBackgroundColor="#CC1a1a3e"
             app:cardElevation="8dp">
 
-            <CalendarView
+            <com.prolificinteractive.materialcalendarview.MaterialCalendarView
                 android:id="@+id/calendarView"
                 android:layout_width="match_parent"
                 android:layout_height="340dp"
-                android:background="#FFFFFF"
-                android:dateTextAppearance="@android:style/TextAppearance.Medium"
-                android:weekDayTextAppearance="@android:style/TextAppearance.Medium" />
+                android:background="@color/white"
+                app:mcv_selectionColor="#00F"
+                app:mcv_showOtherDates="all" />
+
 
         </androidx.cardview.widget.CardView>
 

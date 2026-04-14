@@ -31,7 +31,7 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnLogout"
                     android:layout_width="100dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="start"
                     android:layout_marginTop="16dp"
                     android:background="@drawable/input_border"
@@ -184,6 +184,31 @@
 
                 </androidx.cardview.widget.CardView>
 
+            <!-- Empty state — shown when no projects exist -->
+            <LinearLayout
+                android:id="@+id/emptyStateLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:visibility="gone"
+                android:paddingTop="48dp">
+
+                <ImageView
+                    android:layout_width="180dp"
+                    android:layout_height="180dp"
+                    android:src="@drawable/cat_task"
+                    android:scaleType="fitCenter"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No tasks yet! Add a project to get started."
+                    android:textColor="#2196F3"
+                    android:textSize="16sp"
+                    android:gravity="center"
+                    android:paddingTop="12dp"/>
+            </LinearLayout>
 
 
         </LinearLayout>

@@ -335,44 +335,50 @@ public class MainActivity extends AppCompatActivity {
 
     private void showProjects(String category) {
         RecyclerView taskContainer = findViewById(R.id.taskContainer);
+        View emptyState = findViewById(R.id.emptyStateLayout); // add this to your XML
 
         TaskManager manager = null;
-        if ("Study".equals(category)) manager = studyManager;
+        if ("Study".equals(category))         manager = studyManager;
         else if ("Personal".equals(category)) manager = personalManager;
-        else if ("Workout".equals(category)) manager = workoutManager;
+        else if ("Workout".equals(category))  manager = workoutManager;
 
         Map<String, Task> allTasks = manager != null ? manager.getAllTask() : new HashMap<>();
 
         Set<String> projectNamesSet = projectsByCategory.get(category);
-        if (projectNamesSet == null) {
-            taskContainer.setAdapter(null);
-        }
+
         List<String> incompleteProjects = new ArrayList<>();
-        for (String projectName : projectNamesSet) {
-            int totalTasks = 0, completeTasks = 0;
-            for (Task task : allTasks.values()) {
-                if (projectName.equalsIgnoreCase(task.getProjName())) {
-                    totalTasks++;
-                    if (task.isComplete()) completeTasks++;
+        if (projectNamesSet != null) {                          // fix: null guard was missing a return
+            for (String projectName : projectNamesSet) {
+                int totalTasks = 0, completeTasks = 0;
+                for (Task task : allTasks.values()) {
+                    if (projectName.equalsIgnoreCase(task.getProjName())) {
+                        totalTasks++;
+                        if (task.isComplete()) completeTasks++;
+                    }
                 }
+                if (totalTasks == 0) continue;
+                if (completeTasks < totalTasks) incompleteProjects.add(projectName);
             }
-            if (totalTasks == 0) continue;
-            if (completeTasks < totalTasks) incompleteProjects.add(projectName);
-            // completed projects are omitted — add to a second list here if you want them shown
         }
 
-        projectAdapter = new ProjectAdapter(incompleteProjects, allTasks, category);
+        // Show cat empty state when there's nothing to display
+        if (incompleteProjects.isEmpty()) {
+            taskContainer.setVisibility(View.GONE);
+            emptyState.setVisibility(View.VISIBLE);
+        } else {
+            taskContainer.setVisibility(View.VISIBLE);
+            emptyState.setVisibility(View.GONE);
 
-        // When a swipe-delete fires, keep the button counts in sync
-        projectAdapter.setOnProjectDeletedListener(deletedProject -> {
-            Set<String> set = projectsByCategory.get(category);
-            if (set != null) set.remove(deletedProject);
-            updateButtonLabels();
-        });
-
-        taskContainer.setLayoutManager(new LinearLayoutManager(this));
-        taskContainer.setAdapter(projectAdapter);
-        projectAdapter.attachSwipeToDelete(taskContainer);
+            projectAdapter = new ProjectAdapter(incompleteProjects, allTasks, category);
+            projectAdapter.setOnProjectDeletedListener(deletedProject -> {
+                Set<String> set = projectsByCategory.get(category);
+                if (set != null) set.remove(deletedProject);
+                updateButtonLabels();
+            });
+            taskContainer.setLayoutManager(new LinearLayoutManager(this));
+            taskContainer.setAdapter(projectAdapter);
+            projectAdapter.attachSwipeToDelete(taskContainer);
+        }
     }
 
     //update num in button
@@ -523,11 +529,40 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                     int position = viewHolder.getBindingAdapterPosition();
-                    if (position == RecyclerView.NO_ID) return;
+
+                    // Fix 1: correct constant + snap back if race condition
+                    if (position == RecyclerView.NO_POSITION) {
+                        notifyDataSetChanged();
+                        return;
+                    }
 
                     String projectName = projectNames.get(position);
+
+                    // Fix 2: delete all tasks belonging to this project from Firebase + local manager
+                    TaskManager manager = null;
+                    if ("Study".equals(category))    manager = studyManager;
+                    else if ("Personal".equals(category)) manager = personalManager;
+                    else if ("Workout".equals(category))  manager = workoutManager;
+
+                    if (manager != null) {
+                        // Collect task IDs that belong to this project
+                        List<String> taskIdsToDelete = new ArrayList<>();
+                        for (Map.Entry<String, Task> entry : manager.getAllTask().entrySet()) {
+                            if (projectName.equalsIgnoreCase(entry.getValue().getProjName())) {
+                                taskIdsToDelete.add(entry.getKey());
+                            }
+                        }
+                        // Delete each task from Firebase and remove from local manager
+                        for (String taskId : taskIdsToDelete) {
+                            manager.getAllTask().get(taskId).deleteTask(); // removes from Firebase
+                            manager.getAllTask().remove(taskId);           // removes from memory
+                        }
+                    }
+
+                    // Delete the project node itself
                     TaskManager.deleteProject(currentUserId, category, projectName);
 
+                    // Update the UI
                     projectNames.remove(position);
                     notifyItemRemoved(position);
 
