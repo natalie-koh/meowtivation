@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CalendarView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -19,18 +18,23 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.meowtivation.classes.Task;
+import com.example.meowtivation.views.EventDecorator;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+
+import com.prolificinteractive.materialcalendarview.CalendarDay;
+import com.prolificinteractive.materialcalendarview.MaterialCalendarView;
+import com.prolificinteractive.materialcalendarview.OnDateSelectedListener;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 @RequiresApi(api = Build.VERSION_CODES.O)
 public class CalendarActivity extends AppCompatActivity {
 
-    private CalendarView calendarView;
     private RecyclerView rvTasks;
     private TextView tvSelectedDate;
     private TextView tvNoTasks;
@@ -40,6 +44,11 @@ public class CalendarActivity extends AppCompatActivity {
     private final List<Task> taskListForDay = new ArrayList<>();
     private LocalDate selectedDate;
 
+
+    private com.prolificinteractive.materialcalendarview.MaterialCalendarView calendarView;
+
+
+
     private static final DateTimeFormatter TASK_DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -48,7 +57,6 @@ public class CalendarActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_calendar);
 
-        calendarView   = findViewById(R.id.calendarView);
         rvTasks        = findViewById(R.id.rvCalendarTasks);
         tvSelectedDate = findViewById(R.id.tvSelectedDate);
         tvNoTasks      = findViewById(R.id.tvNoTasks);
@@ -69,13 +77,51 @@ public class CalendarActivity extends AppCompatActivity {
 
         loadAllTasksForUser(userId);
 
-        calendarView.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                selectedDate = LocalDate.of(year, month + 1, dayOfMonth);
-                showTasksForSelectedDate();
+        calendarView = findViewById(R.id.calendarView);
+
+        calendarView.setOnDateChangedListener(new OnDateSelectedListener() {
+            @Override
+            public void onDateSelected(@NonNull MaterialCalendarView widget, @NonNull CalendarDay date, boolean selected) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    // Remove the + 1. CalendarDay.getMonth() usually aligns with LocalDate 1-12.
+                    selectedDate = LocalDate.of(date.getYear(), date.getMonth(), date.getDay());
+                    showTasksForSelectedDate();
+                }
             }
         });
+
+
     }
+
+
+
+    private void applyTaskDots(List<Task> tasks) {
+        HashSet<CalendarDay> datesWithTasks = new HashSet<>();
+
+        for (Task task : tasks) {
+            String dateString = task.getDueDateVal();
+            if (dateString != null && !dateString.isEmpty()) {
+                // Use your existing helper to get LocalDate
+                LocalDate localDate = task.getDueDate(dateString);
+                if (localDate != null) {
+                    // Convert to the library's CalendarDay format
+                    // IMPORTANT: Check if your library needs date.getMonthValue() or similar
+                    // Use this consistent conversion in both applyTaskDots and onDateSelected
+                    CalendarDay day = CalendarDay.from(localDate.getYear(), localDate.getMonthValue(), localDate.getDayOfMonth());
+                   datesWithTasks.add(day);
+                }
+            }
+        }
+
+        // Apply the dots to the calendar
+        calendarView.removeDecorators(); // Always clear old dots before adding new ones
+        calendarView.addDecorator(new EventDecorator(Color.parseColor("#03A9F4"), datesWithTasks));
+
+        // This forces the calendar to redraw and show the new dots immediately
+        calendarView.invalidateDecorators();
+    }
+
+
 
     private void loadAllTasksForUser(String userId) {
         rvTasks.setVisibility(View.GONE);
@@ -94,6 +140,7 @@ public class CalendarActivity extends AppCompatActivity {
                             allUserTasks.add(t);
                         }
                     }
+                    applyTaskDots(allUserTasks);
                     showTasksForSelectedDate();
                 })
                 .addOnFailureListener(e -> {
@@ -109,28 +156,28 @@ public class CalendarActivity extends AppCompatActivity {
         taskListForDay.clear();
 
         for (Task task : allUserTasks) {
-            try {
-                String dueDateVal = task.getDueDateVal();
-                if (dueDateVal != null && !dueDateVal.isEmpty()) {
-                    LocalDate dueDate = task.getDueDate(dueDateVal);
-                    if (dueDate != null && dueDate.equals(selectedDate)) {
+            String dueDateVal = task.getDueDateVal();
+            if (dueDateVal != null && !dueDateVal.isEmpty()) {
+                LocalDate taskDate = task.getDueDate(dueDateVal);
+
+                if (taskDate != null) {
+                    // Use isEqual for LocalDate comparison
+                    if (taskDate.isEqual(selectedDate)) {
                         taskListForDay.add(task);
                     }
                 }
-            } catch (Exception e) {
-                // skip unparseable dates
             }
         }
 
+        // Crucial: Update visibility and notify adapter
         if (taskListForDay.isEmpty()) {
             tvNoTasks.setVisibility(View.VISIBLE);
             rvTasks.setVisibility(View.GONE);
         } else {
             tvNoTasks.setVisibility(View.GONE);
             rvTasks.setVisibility(View.VISIBLE);
+            adapter.notifyDataSetChanged(); // This refreshes the RecyclerView
         }
-
-        adapter.notifyDataSetChanged();
     }
 
     // ── Adapter ───────────────────────────────────────────────────────────────
@@ -222,22 +269,33 @@ public class CalendarActivity extends AppCompatActivity {
 
                 // Fixed spacer
                 View spacer = new View(container.getContext());
-                int spacerWidth = (int) (8 * container.getContext().getResources().getDisplayMetrics().density);
-                spacer.setLayoutParams(new LinearLayout.LayoutParams(spacerWidth, 0));
+                int spacerWidth = (int) (70 * container.getContext().getResources().getDisplayMetrics().density);
+                spacer.setLayoutParams(new LinearLayout.LayoutParams(spacerWidth, LinearLayout.LayoutParams.MATCH_PARENT));
                 pending.addView(spacer);
 
 
 
                 // Status row
-                String status = task.isComplete() ? " Done" : " ongoing";
-                String overdue = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                        && task.isOverdue()) ? "  Overdue" : "";
+                String status = "";
+                String color ="";
+                if (task.isComplete()){
+                    status = "Complete";
+                    color = "#00ff80";
+                }
+                else{
+                    if (task.isOverdue()) {
+                        status = "Overdue";
+                        color = "#cc1d22";
+                    }
+                    else{
+                        status = "Ongoing";
+                        color = "#f7f440";
+                    }
+                }
 
                 TextView tvStatus = new TextView(container.getContext());
-                tvStatus.setText(status + overdue);
-                tvStatus.setTextColor(task.isComplete()
-                        ? Color.parseColor("#66BB6A")   // green for done
-                        : Color.parseColor("#FFA726"));  // orange for pending
+                tvStatus.setText(status);
+                tvStatus.setTextColor(Color.parseColor(color));  // orange for pending
                 tvStatus.setTextSize(18);
                 tvStatus.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
                 // Status — pushed to the right end
