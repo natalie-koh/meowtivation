@@ -70,12 +70,14 @@ public class Task {
         tasksRef.get().addOnSuccessListener(snapshot -> {
             int nextNumber = snapshot.size()+ 1; // e.g., if 5 exist, this is 6
             String idString = String.valueOf(nextNumber);
-            this.taskId = idString+"_"+ LocalDateTime.now();
+            idString  = idString + "_"+ LocalDateTime.now();
+            this.taskId = idString;
 
             // 3. Save with a safe, random Firebase ID
+            String finalIdString = idString;
             tasksRef.document(idString).set(this)
                     .addOnSuccessListener(aVoid -> {
-                        this.taskId = idString;
+                        this.taskId = finalIdString;
                         switch (this.cateName) {
                             case "Study":    MainActivity.studyManager.addTask(this);   break;
                             case "Personal": MainActivity.personalManager.addTask(this); break;

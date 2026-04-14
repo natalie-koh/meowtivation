@@ -475,12 +475,17 @@ public class MainActivity extends AppCompatActivity {
             newTask.setDueDate(taskDueDate);
             newTask.setComplete(false);
 
-            newTask.createTask();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                newTask.createTask();
+            }
             dialog.dismiss();
-            loadAndShow(category);
+
+
+
         });
 
         dialog.show();
+
     }
 
 
