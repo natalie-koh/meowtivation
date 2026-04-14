@@ -83,6 +83,7 @@ public abstract class TaskManager {
                 .addOnSuccessListener(querySnapshot -> {
                     for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                         doc.getReference().delete();
+                        System.out.println("deleted");
                     }
                 })
                 .addOnFailureListener(e -> {

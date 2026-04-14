@@ -26,9 +26,9 @@
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnBack"
                 android:layout_width="100dp"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:background="@drawable/input_border"
-                android:text="&lt; Back"
+                android:text="Back"
                 android:textColor="#54A8FF"
                 android:textStyle="bold" />
 
