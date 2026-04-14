@@ -21,18 +21,36 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!--  Back button at top -->
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnLogout"
-                android:layout_width="100dp"
-                android:layout_height="40dp"
-                android:layout_marginTop="16dp"
-                android:layout_gravity="start"
-                android:text="LogOut"
-                android:textColor="#54A8FF"
-                android:background="@drawable/input_border"/>
-
             <!-- Cat Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <!--  Back button at top -->
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnLogout"
+                    android:layout_width="100dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="start"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/input_border"
+                    android:text="LogOut"
+                    android:textColor="#54A8FF" />
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <!--  calendar button at top -->
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnCalendar"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:background="@drawable/calendar_btn"
+                    android:textColor="#54A8FF" />
+            </LinearLayout>
+
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="220dp"
@@ -149,12 +167,10 @@
             </LinearLayout>
 
             <!-- Task cards container -->
-            <LinearLayout
+            <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/taskContainer"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginBottom="80dp">
+                android:layout_height="wrap_content" />
 
                 <!-- Task Card 1 -->
                 <androidx.cardview.widget.CardView
@@ -169,7 +185,7 @@
                 </androidx.cardview.widget.CardView>
 
 
-            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 

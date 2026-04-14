@@ -1,6 +1,8 @@
 package com.example.meowtivation.classes;
 
 // Abstract TaskManager
+import android.util.Log;
+
 import com.example.meowtivation.MainActivity;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -70,6 +72,23 @@ public abstract class TaskManager {
         }
     }
 
+    public static void deleteProject(String userId, String category, String projectName) {
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        db.collection("tasks")
+                .whereEqualTo("userId", userId)
+                .whereEqualTo("cateName", category)
+                .whereEqualTo("projName", projectName)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                        doc.getReference().delete();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("TaskManager", "Failed to delete project: " + e.getMessage());
+                });
+    }
 
 
     public Map<String, Task> getAllTask() {
