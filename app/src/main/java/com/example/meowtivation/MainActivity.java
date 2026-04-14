@@ -74,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
     private Pet pet;
     private ImageView petImageView;
     private ProjectAdapter projectAdapter;
+    private ItemTouchHelper currentSwipeHelper;
 
 
 
@@ -377,7 +378,11 @@ public class MainActivity extends AppCompatActivity {
             });
             taskContainer.setLayoutManager(new LinearLayoutManager(this));
             taskContainer.setAdapter(projectAdapter);
-            projectAdapter.attachSwipeToDelete(taskContainer);
+            if (currentSwipeHelper != null) {
+                currentSwipeHelper.attachToRecyclerView(null);
+            }
+            currentSwipeHelper = projectAdapter.attachSwipeToDelete();
+            currentSwipeHelper.attachToRecyclerView(taskContainer);
         }
     }
 
@@ -515,7 +520,7 @@ public class MainActivity extends AppCompatActivity {
 
         // ── Swipe-to-delete ──────────────────────────────────────────────────
 
-        void attachSwipeToDelete(RecyclerView rv) {
+        ItemTouchHelper attachSwipeToDelete() {
             ColorDrawable background = new ColorDrawable(Color.parseColor("#E53935"));
 
             Paint textPaint = new Paint();
@@ -524,7 +529,7 @@ public class MainActivity extends AppCompatActivity {
             textPaint.setAntiAlias(true);
             textPaint.setTypeface(Typeface.DEFAULT_BOLD);
 
-            new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            return new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
 
                 @Override
                 public boolean onMove(@NonNull RecyclerView r,
@@ -535,30 +540,43 @@ public class MainActivity extends AppCompatActivity {
                 public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                     int position = viewHolder.getBindingAdapterPosition();
 
-                    // 1. Guard against invalid positions or empty lists
                     if (position == RecyclerView.NO_POSITION ||
                             projectNames == null ||
                             position >= projectNames.size()) {
-
-                        // If the UI is out of sync, refresh it and exit to prevent crash
                         notifyDataSetChanged();
                         return;
                     }
 
-                    // Now it's safe to get the name
                     String projectName = projectNames.get(position);
 
-                    // ... rest of your logic (TaskManager, Firebase, etc.) ...
+                    // Get the right manager
+                    TaskManager manager = null;
+                    if ("Study".equals(category))         manager = studyManager;
+                    else if ("Personal".equals(category)) manager = personalManager;
+                    else if ("Workout".equals(category))  manager = workoutManager;
 
-                    // 2. Double-check before removing from the list
-                    if (position < projectNames.size()) {
-                        projectNames.remove(position);
-                        notifyItemRemoved(position);
+                    // Delete each task from Firestore + remove from in-memory manager
+                    if (manager != null) {
+                        List<String> keysToRemove = new ArrayList<>();
+                        for (Map.Entry<String, Task> entry : manager.getAllTask().entrySet()) {
+                            Task t = entry.getValue();
+                            if (projectName.equalsIgnoreCase(t.getProjName())
+                                    && category.equalsIgnoreCase(t.getCateName())) { // ← check project name and category name
+                                entry.getValue().deleteTask();
+                                keysToRemove.add(entry.getKey());
+                            }
+                        }
+                        for (String key : keysToRemove) {
+                            manager.getAllTask().remove(key); // ← cleans up in-memory map
+                        }
                     }
+
+                    // Remove from UI
+                    projectNames.remove(position);
+                    notifyItemRemoved(position);
 
                     if (deleteListener != null) deleteListener.onProjectDeleted(projectName);
 
-                    // Use the context of the view to avoid potential activity null issues
                     Toast.makeText(viewHolder.itemView.getContext(),
                             "\"" + projectName + "\" deleted", Toast.LENGTH_SHORT).show();
                 }
@@ -583,7 +601,7 @@ public class MainActivity extends AppCompatActivity {
                     super.onChildDraw(c, recyclerView, viewHolder,
                             dX, dY, actionState, isCurrentlyActive);
                 }
-            }).attachToRecyclerView(rv);
+            });
         }
 
         // ── RecyclerView boilerplate ──────────────────────────────────────────
