@@ -423,14 +423,14 @@ public class ProjectActivity extends AppCompatActivity {
                 }
                 dialog.dismiss();
                 addTaskToSection(TaskName,"false", TaskdueDate);
+                Intent intent = getIntent();
+                finish();
+                startActivity(intent);
 
 
             });
 
             dialog.show();
-            Intent intent = getIntent();
-            finish();
-            startActivity(intent);
 
         }
 
