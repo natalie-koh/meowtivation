@@ -418,7 +418,9 @@ public class ProjectActivity extends AppCompatActivity {
                 newTask.setComplete(false);
 
 
-                newTask.createTask();  // ← this to send to firebase
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    newTask.createTask();  // ← this to send to firebase
+                }
                 dialog.dismiss();
                 addTaskToSection(TaskName,"false", TaskdueDate);
 
@@ -426,6 +428,9 @@ public class ProjectActivity extends AppCompatActivity {
             });
 
             dialog.show();
+            Intent intent = getIntent();
+            finish();
+            startActivity(intent);
 
         }
 

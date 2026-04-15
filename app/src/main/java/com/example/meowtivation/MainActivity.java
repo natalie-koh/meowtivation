@@ -74,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
     private Pet pet;
     private ImageView petImageView;
     private ProjectAdapter projectAdapter;
+    private ItemTouchHelper currentSwipeHelper;
 
 
 
@@ -377,7 +378,11 @@ public class MainActivity extends AppCompatActivity {
             });
             taskContainer.setLayoutManager(new LinearLayoutManager(this));
             taskContainer.setAdapter(projectAdapter);
-            projectAdapter.attachSwipeToDelete(taskContainer);
+            if (currentSwipeHelper != null) {
+                currentSwipeHelper.attachToRecyclerView(null);
+            }
+            currentSwipeHelper = projectAdapter.attachSwipeToDelete();
+            currentSwipeHelper.attachToRecyclerView(taskContainer);
         }
     }
 
@@ -475,12 +480,17 @@ public class MainActivity extends AppCompatActivity {
             newTask.setDueDate(taskDueDate);
             newTask.setComplete(false);
 
-            newTask.createTask();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                newTask.createTask();
+            }
             dialog.dismiss();
-            loadAndShow(category);
+
+
+
         });
 
         dialog.show();
+
     }
 
 
@@ -510,7 +520,7 @@ public class MainActivity extends AppCompatActivity {
 
         // ── Swipe-to-delete ──────────────────────────────────────────────────
 
-        void attachSwipeToDelete(RecyclerView rv) {
+        ItemTouchHelper attachSwipeToDelete() {
             ColorDrawable background = new ColorDrawable(Color.parseColor("#E53935"));
 
             Paint textPaint = new Paint();
@@ -519,7 +529,7 @@ public class MainActivity extends AppCompatActivity {
             textPaint.setAntiAlias(true);
             textPaint.setTypeface(Typeface.DEFAULT_BOLD);
 
-            new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            return new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
 
                 @Override
                 public boolean onMove(@NonNull RecyclerView r,
@@ -530,46 +540,47 @@ public class MainActivity extends AppCompatActivity {
                 public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                     int position = viewHolder.getBindingAdapterPosition();
 
-                    // Fix 1: correct constant + snap back if race condition
-                    if (position == RecyclerView.NO_POSITION) {
+                    if (position == RecyclerView.NO_POSITION ||
+                            projectNames == null ||
+                            position >= projectNames.size()) {
                         notifyDataSetChanged();
                         return;
                     }
 
                     String projectName = projectNames.get(position);
 
-                    // Fix 2: delete all tasks belonging to this project from Firebase + local manager
+                    // Get the right manager
                     TaskManager manager = null;
-                    if ("Study".equals(category))    manager = studyManager;
+                    if ("Study".equals(category))         manager = studyManager;
                     else if ("Personal".equals(category)) manager = personalManager;
                     else if ("Workout".equals(category))  manager = workoutManager;
 
+                    // Delete each task from Firestore + remove from in-memory manager
                     if (manager != null) {
-                        // Collect task IDs that belong to this project
-                        List<String> taskIdsToDelete = new ArrayList<>();
+                        List<String> keysToRemove = new ArrayList<>();
                         for (Map.Entry<String, Task> entry : manager.getAllTask().entrySet()) {
-                            if (projectName.equalsIgnoreCase(entry.getValue().getProjName())) {
-                                taskIdsToDelete.add(entry.getKey());
+                            Task t = entry.getValue();
+                            if (projectName.equalsIgnoreCase(t.getProjName())
+                                    && category.equalsIgnoreCase(t.getCateName())) { // ← check project name and category name
+                                entry.getValue().deleteTask();
+                                keysToRemove.add(entry.getKey());
                             }
                         }
-                        // Delete each task from Firebase and remove from local manager
-                        for (String taskId : taskIdsToDelete) {
-                            manager.getAllTask().get(taskId).deleteTask(); // removes from Firebase
-                            manager.getAllTask().remove(taskId);           // removes from memory
+                        for (String key : keysToRemove) {
+                            manager.getAllTask().remove(key); // ← cleans up in-memory map
                         }
                     }
 
-                    // Delete the project node itself
-                    TaskManager.deleteProject(currentUserId, category, projectName);
-
-                    // Update the UI
+                    // Remove from UI
                     projectNames.remove(position);
                     notifyItemRemoved(position);
 
                     if (deleteListener != null) deleteListener.onProjectDeleted(projectName);
-                    Toast.makeText(MainActivity.this,
+
+                    Toast.makeText(viewHolder.itemView.getContext(),
                             "\"" + projectName + "\" deleted", Toast.LENGTH_SHORT).show();
                 }
+
 
                 @Override
                 public void onChildDraw(@NonNull Canvas c,
@@ -590,7 +601,7 @@ public class MainActivity extends AppCompatActivity {
                     super.onChildDraw(c, recyclerView, viewHolder,
                             dX, dY, actionState, isCurrentlyActive);
                 }
-            }).attachToRecyclerView(rv);
+            });
         }
 
         // ── RecyclerView boilerplate ──────────────────────────────────────────
