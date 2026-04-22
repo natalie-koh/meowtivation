@@ -141,7 +141,7 @@ public class TaskDBTest {
 
         String taskTitle = "Finish homework";
         String cateName = "Study";
-        LocalDateTime dueDate = LocalDateTime.now().plusDays(1);
+        String dueDate = String.valueOf(LocalDateTime.now().plusDays(1));
 
         firebaseAuth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
@@ -204,9 +204,9 @@ public class TaskDBTest {
 
                     userRef.set(newUser)
                             .addOnSuccessListener(aVoid -> {
-                                Task task1 = new Task(null, "Task One", "Work", LocalDateTime.now().plusDays(1));
-                                Task task2 = new Task(null, "Task Two", "Personal", LocalDateTime.now().plusDays(2));
-                                Task task3 = new Task(null, "Task Three", "Study", LocalDateTime.now().plusDays(3));
+                                Task task1 = new Task(null, "Task One", "Work", String.valueOf(LocalDateTime.now().plusDays(1)));
+                                Task task2 = new Task(null, "Task Two", "Personal", String.valueOf(LocalDateTime.now().plusDays(2)));
+                                Task task3 = new Task(null, "Task Three", "Study", String.valueOf(LocalDateTime.now().plusDays(3)));
 
                                 // Save tasks sequentially
                                 saveTask(userRef, task1, taskId1 ->
@@ -257,7 +257,7 @@ public class TaskDBTest {
                     userRef.set(newUser)
                             .addOnSuccessListener(aVoid -> {
                                 Task newTask = new Task(null, originalTitle, "Original Category",
-                                        LocalDateTime.now().plusDays(1));
+                                        String.valueOf(LocalDateTime.now().plusDays(1)));
 
                                 saveTask(userRef, newTask, taskId -> {
                                     Map<String, Object> updates = new HashMap<>();
@@ -320,7 +320,7 @@ public class TaskDBTest {
                     userRef.set(newUser)
                             .addOnSuccessListener(aVoid -> {
                                 Task newTask = new Task(null, "Complete me", "Work",
-                                        LocalDateTime.now().plusDays(1));
+                                        String.valueOf(LocalDateTime.now().plusDays(1)));
 
                                 saveTask(userRef, newTask, taskId -> {
                                     firestore.collection("Task").document(String.valueOf(taskId))
