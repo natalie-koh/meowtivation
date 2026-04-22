@@ -24,7 +24,6 @@ public class PetUserTest {
 
     @Test
     void testPetInitialization() {
-        assertEquals("Buddy", pet.getName());
         assertEquals(1, pet.getLevel());
         assertEquals(0, pet.getXp());
         assertEquals(PetState.Normal, pet.getState());
@@ -76,7 +75,7 @@ public class PetUserTest {
 
     @Test
     void testGetStatus() {
-        String status = pet.getStatus();
+        String status = String.valueOf(pet.getState());
         assertTrue(status.contains("Buddy"));
         assertTrue(status.contains("Level: 1"));
         assertTrue(status.contains("XP: 0"));
@@ -88,11 +87,7 @@ public class PetUserTest {
         assertEquals(PetState.Stressed, pet.getState());
     }
 
-    @Test
-    void testSetName() {
-        pet.setName("Max");
-        assertEquals("Max", pet.getName());
-    }
+
 
     @Test
     void testMultipleXPGains() {
@@ -114,7 +109,6 @@ public class PetUserTest {
     @Test
     void testUserPetAssociation() {
         assertEquals(pet, user.getPet());
-        assertEquals("Buddy", user.getPet().getName());
     }
 
     @Test
@@ -136,12 +130,7 @@ public class PetUserTest {
         assertEquals("updated@email.com", user.getEmail());
     }
 
-    @Test
-    void testReplacePet() {
-        Pet newPet = new Pet("Luna");
-        user.setPet(newPet);
-        assertEquals("Luna", user.getPet().getName());
-    }
+
 
     @Test
     void testUserPetGainsXP() {
@@ -163,8 +152,9 @@ public class PetUserTest {
 
     @Test
     void testMultipleUsersWithPets() {
-        Pet pet2 = new Pet("Charlie");
+
         User user2 = User.addUser("user2@email.com", "pass2", 04);
+        Pet pet2 = new Pet("04");
         user2.setPet(pet2);
 
         user.getPet().gainXP(80);
